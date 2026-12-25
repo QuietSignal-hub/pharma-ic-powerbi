@@ -1,0 +1,34 @@
+/// SYNTHETIC share of each month a territory had a rep in seat (vacancies < 1).
+table Fact_Coverage
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column covered_frac
+		dataType: double
+		isHidden
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: covered_frac
+
+	partition Fact_Coverage = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\territory_coverage_monthly.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"territory_id", "month_start", "covered_frac"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"territory_id", type text}, {"month_start", type date}, {"covered_frac", type number}}, "en-US")
+				in
+				    Typed
+

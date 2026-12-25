@@ -1,0 +1,19 @@
+/// What-if slider: attainment threshold (50–95%). Integers ÷ 100 so values are exact.
+table 'Sim Threshold'
+
+	column Threshold
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Threshold]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Sim Threshold' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 50, 95, 5 ), "Threshold", [Value] / 100 )
+

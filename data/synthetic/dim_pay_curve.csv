@@ -1,0 +1,13 @@
+plan_id,tier_order,tier_name,attainment_from,attainment_to,payout_at_from,slope,cap
+2024_CURRENT,1,Below threshold,0.0,0.75,0.0,0.0,2.0
+2024_CURRENT,2,Threshold to target,0.75,1.0,0.5,2.0,2.0
+2024_CURRENT,3,Accelerator,1.0,1.25,1.0,2.0,2.0
+2024_CURRENT,4,Decelerator,1.25,1.5,1.5,1.0,2.0
+2024_CURRENT,5,Post-decelerator,1.5,1.75,1.75,1.0,2.0
+2024_CURRENT,6,Capped,1.75,999.0,2.0,0.0,2.0
+2025_PROPOSED,1,Below threshold,0.0,0.9,0.0,0.0,2.0
+2025_PROPOSED,2,Threshold to target,0.9,1.0,0.5,5.000000000000001,2.0
+2025_PROPOSED,3,Accelerator,1.0,1.2,1.0,3.0,2.0
+2025_PROPOSED,4,Decelerator,1.2,1.5,1.5999999999999999,1.0,2.0
+2025_PROPOSED,5,Post-decelerator,1.5,1.6,1.9,1.0,2.0
+2025_PROPOSED,6,Capped,1.6,999.0,2.0,0.0,2.0

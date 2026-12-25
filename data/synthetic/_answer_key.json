@@ -1,0 +1,115 @@
+{
+  "note": "Planted patterns for the analysis to discover. Not loaded into the Power BI model.",
+  "misset_quotas": [
+    {
+      "territory_id": "D01-T10",
+      "direction": "high",
+      "multiplier": 1.234,
+      "territory_name": "Williamsville, NY"
+    },
+    {
+      "territory_id": "D04-T01",
+      "direction": "high",
+      "multiplier": 1.167,
+      "territory_name": "Jacksonville, FL"
+    },
+    {
+      "territory_id": "D09-T05",
+      "direction": "high",
+      "multiplier": 1.171,
+      "territory_name": "Saint Louis, MO"
+    },
+    {
+      "territory_id": "D10-T03",
+      "direction": "high",
+      "multiplier": 1.218,
+      "territory_name": "Little Rock, AR"
+    },
+    {
+      "territory_id": "D01-T07",
+      "direction": "low",
+      "multiplier": 0.785,
+      "territory_name": "New Haven, CT"
+    },
+    {
+      "territory_id": "D04-T09",
+      "direction": "low",
+      "multiplier": 0.753,
+      "territory_name": "Kissimmee, FL"
+    },
+    {
+      "territory_id": "D07-T12",
+      "direction": "low",
+      "multiplier": 0.795,
+      "territory_name": "Evansville, IN"
+    },
+    {
+      "territory_id": "D11-T01",
+      "direction": "low",
+      "multiplier": 0.806,
+      "territory_name": "Las Vegas, NV"
+    }
+  ],
+  "vacancies": [
+    {
+      "territory_id": "D02-T08",
+      "last_day": "2023-11-07T00:00:00.000",
+      "replacement_start": "2024-02-05T00:00:00.000",
+      "vacant_days_in_plan_year": 35,
+      "departed_rep_id": "REP019"
+    },
+    {
+      "territory_id": "D05-T02",
+      "last_day": "2024-08-16T00:00:00.000",
+      "replacement_start": "2024-10-10T00:00:00.000",
+      "vacant_days_in_plan_year": 54,
+      "departed_rep_id": "REP039"
+    },
+    {
+      "territory_id": "D06-T10",
+      "last_day": "2024-01-10T00:00:00.000",
+      "replacement_start": "2024-02-26T00:00:00.000",
+      "vacant_days_in_plan_year": 46,
+      "departed_rep_id": "REP057"
+    },
+    {
+      "territory_id": "D07-T02",
+      "last_day": "2024-02-20T00:00:00.000",
+      "replacement_start": "2024-06-20T00:00:00.000",
+      "vacant_days_in_plan_year": 120,
+      "departed_rep_id": "REP059"
+    },
+    {
+      "territory_id": "D08-T05",
+      "last_day": "2023-11-29T00:00:00.000",
+      "replacement_start": "2024-01-17T00:00:00.000",
+      "vacant_days_in_plan_year": 16,
+      "departed_rep_id": "REP074"
+    },
+    {
+      "territory_id": "D09-T10",
+      "last_day": "2024-09-07T00:00:00.000",
+      "replacement_start": null,
+      "vacant_days_in_plan_year": 115,
+      "departed_rep_id": "REP088"
+    }
+  ],
+  "effort_exceptions": [
+    {
+      "rep_id": "REP097",
+      "pattern": "High effort, low territory growth"
+    },
+    {
+      "rep_id": "REP018",
+      "pattern": "High effort, low territory growth"
+    },
+    {
+      "rep_id": "REP106",
+      "pattern": "Low effort, high territory growth"
+    },
+    {
+      "rep_id": "REP013",
+      "pattern": "Low effort, high territory growth"
+    }
+  ]
+}

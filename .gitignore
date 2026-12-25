@@ -1,0 +1,24 @@
+# Raw CMS downloads (large; reproducible via scripts/01_extract_cms.py)
+data/raw/*
+!data/raw/.gitkeep
+*.part
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Power BI working files
+*.pbix.bak
+.pbi/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local-only RLS logins (real emails; never commit)
+data/local/

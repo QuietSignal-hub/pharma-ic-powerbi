@@ -1,0 +1,4 @@
+/// Folder holding processed/, synthetic/ and local/. Set to your clone's data folder (powerbi/setup/Set-DataFolder.ps1 does it).
+expression DataFolder = "C:\pharma-ic-powerbi\data" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	annotation PBI_ResultType = Text
+

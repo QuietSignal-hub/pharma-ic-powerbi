@@ -1,0 +1,61 @@
+/// Component 1 curve tiers for each plan (documentation table).
+table Dim_PayCurve
+
+	column plan_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column tier_order
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: tier_order
+
+	column tier_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tier_name
+		sortByColumn: tier_order
+
+	column attainment_from
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: attainment_from
+
+	column attainment_to
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: attainment_to
+
+	column payout_at_from
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_at_from
+
+	column slope
+		dataType: double
+		formatString: 0.00x
+		summarizeBy: none
+		sourceColumn: slope
+
+	column cap
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: cap
+
+	partition Dim_PayCurve = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\dim_pay_curve.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "tier_order", "tier_name", "attainment_from", "attainment_to", "payout_at_from", "slope", "cap"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"tier_order", Int64.Type}, {"tier_name", type text}, {"attainment_from", type number}, {"attainment_to", type number}, {"payout_at_from", type number}, {"slope", type number}, {"cap", type number}}, "en-US")
+				in
+				    Typed
+

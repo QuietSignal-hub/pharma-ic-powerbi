@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "name": "source_columns_exist_and_types_compatible",
+      "pass": true,
+      "detail": "all columns found"
+    },
+    {
+      "name": "relationship_keys_unique_and_contained",
+      "pass": true,
+      "detail": "17 relationships OK"
+    },
+    {
+      "name": "no_ambiguous_filter_paths",
+      "pass": true,
+      "detail": "single path between every table pair"
+    },
+    {
+      "name": "measure_names_unique",
+      "pass": true,
+      "detail": "114 measures"
+    },
+    {
+      "name": "measure_names_do_not_clash_with_columns",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "dax_references_resolve",
+      "pass": true,
+      "detail": "all references resolve"
+    },
+    {
+      "name": "dax_brackets_balanced",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "no_circular_measure_references",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "every_measure_has_description_and_folder",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "field_parameter_measures_exist",
+      "pass": true,
+      "detail": "OK"
+    },
+    {
+      "name": "rls_every_region_and_district_has_a_user",
+      "pass": true,
+      "detail": "19 users"
+    }
+  ],
+  "measures": 114,
+  "tables": [
+    "Fact_Rx",
+    "Fact_Rx_Annual",
+    "Fact_Quota",
+    "Fact_Calls",
+    "Fact_Coverage",
+    "Fact_Payout",
+    "Dim_Date",
+    "Dim_Prescriber",
+    "Dim_Product",
+    "Dim_Territory",
+    "Dim_Rep",
+    "Dim_Plan",
+    "Dim_PayCurve",
+    "Dim_ShareGrid",
+    "Pay Curve Points",
+    "Scenario_Results",
+    "Sec_UserAccess",
+    "Sim Threshold",
+    "Sim Accelerator",
+    "Sim Accelerator End",
+    "Sim Cap",
+    "Sim Attainment Weight",
+    "Sim Share Grid",
+    "Payout Band",
+    "Metric Selector",
+    "_Measures"
+  ],
+  "relationships": 17,
+  "roles": [
+    "National",
+    "Regional Director",
+    "District Manager"
+  ]
+}

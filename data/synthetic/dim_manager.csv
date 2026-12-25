@@ -1,0 +1,20 @@
+manager_id,first_name,last_name,email,title,role,region_id,district_id,reports_to
+N01,Diane,Anderson,diane.anderson@aerovant.example,"VP, Sales",National,,,
+N02,Christopher,Rivera,christopher.rivera@aerovant.example,"Director, Sales Operations & IC",National,,,N01
+N03,Michael,Martinez,michael.martinez@aerovant.example,IC Analyst,National,,,N01
+RD-R1,Carl,Cooper,carl.cooper@aerovant.example,"Regional Director, Northeast",Regional Director,R1,,N01
+DM-D01,Troy,Chambers,troy.chambers@aerovant.example,"District Manager, New England & Upstate NY",District Manager,R1,D01,RD-R1
+DM-D02,Marie,Mccoy,marie.mccoy@aerovant.example,"District Manager, Metro New York & NJ",District Manager,R1,D02,RD-R1
+DM-D03,Erik,Ramsey,erik.ramsey@aerovant.example,"District Manager, Mid-Atlantic",District Manager,R1,D03,RD-R1
+RD-R2,Jacob,Sellers,jacob.sellers@aerovant.example,"Regional Director, Southeast",Regional Director,R2,,N01
+DM-D04,Mallory,Brown,mallory.brown@aerovant.example,"District Manager, Florida",District Manager,R2,D04,RD-R2
+DM-D05,Victoria,Miller,victoria.miller@aerovant.example,"District Manager, Carolinas & Virginias",District Manager,R2,D05,RD-R2
+DM-D06,Angela,Wilson,angela.wilson@aerovant.example,"District Manager, Tennessee & Deep South",District Manager,R2,D06,RD-R2
+RD-R3,Travis,Brewer,travis.brewer@aerovant.example,"Regional Director, Central",Regional Director,R3,,N01
+DM-D07,Carla,White,carla.white@aerovant.example,"District Manager, Ohio Valley",District Manager,R3,D07,RD-R3
+DM-D08,George,Owens,george.owens@aerovant.example,"District Manager, Great Lakes",District Manager,R3,D08,RD-R3
+DM-D09,James,Mckinney,james.mckinney@aerovant.example,"District Manager, Heartland",District Manager,R3,D09,RD-R3
+RD-R4,Lindsey,Johnston,lindsey.johnston@aerovant.example,"Regional Director, West",Regional Director,R4,,N01
+DM-D10,Andrew,Pitts,andrew.pitts@aerovant.example,"District Manager, South Central",District Manager,R4,D10,RD-R4
+DM-D11,Richard,Joseph,richard.joseph@aerovant.example,"District Manager, California, Nevada & Hawaii",District Manager,R4,D11,RD-R4
+DM-D12,Kenneth,Ingram,kenneth.ingram@aerovant.example,"District Manager, Mountain & Northwest",District Manager,R4,D12,RD-R4

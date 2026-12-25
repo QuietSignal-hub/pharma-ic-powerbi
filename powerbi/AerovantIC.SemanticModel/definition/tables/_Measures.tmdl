@@ -1,0 +1,928 @@
+/// Measure table generated from powerbi/dax/measures.dax by scripts/05_build_model.py. Do not edit here.
+table _Measures
+
+	/// Total prescriptions (CMS Part D claims incl. refills) for the products in filter context.
+	measure TRx = SUM ( Fact_Rx[trx] )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Respivra TRx. KEEPFILTERS: returns blank if a product filter excludes Respivra.
+	measure 'Respivra TRx' = CALCULATE ( [TRx], KEEPFILTERS ( Dim_Product[is_our_brand] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// TRx for the full 18-product respiratory maintenance basket, ignoring product filters.
+	measure 'Market TRx' = CALCULATE ( [TRx], REMOVEFILTERS ( Dim_Product ) )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Basket TRx excluding Respivra.
+	measure 'Competitor TRx' = [Market TRx] - [Respivra TRx]
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Respivra TRx ÷ market TRx.
+	measure 'Respivra Share %' = DIVIDE ( [Respivra TRx], [Market TRx] )
+		formatString: 0.0%
+		displayFolder: 0 Base
+
+	/// Share of market for whatever products are in context (use with Dim_Product on an axis).
+	measure 'Product Share of Market %' = DIVIDE ( [TRx], [Market TRx] )
+		formatString: 0.0%
+		displayFolder: 0 Base
+
+	/// Claims standardised to 30-day supply equivalents.
+	measure '30-Day Fills' = SUM ( Fact_Rx[fills_30day] )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Gross Part D drug cost (pre-rebate). Not net revenue.
+	measure 'Gross Drug Cost $' = SUM ( Fact_Rx[drug_cost] )
+		formatString: \$#,##0
+		displayFolder: 0 Base
+
+	/// Prescribers with at least one Respivra TRx in context.
+	measure 'Respivra Writers' = CALCULATE ( DISTINCTCOUNT ( Fact_Rx[npi] ), KEEPFILTERS ( Dim_Product[is_our_brand] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Prescribers with at least one basket TRx in context.
+	measure 'Market Writers' = CALCULATE ( DISTINCTCOUNT ( Fact_Rx[npi] ), REMOVEFILTERS ( Dim_Product ) )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Share of basket prescribers who wrote Respivra.
+	measure 'Respivra Writer Penetration %' = DIVIDE ( [Respivra Writers], [Market Writers] )
+		formatString: 0.0%
+		displayFolder: 0 Base
+
+	/// Annual CMS TRx (2022–2024, no monthly split). Use only with Dim_Date[year].
+	measure 'TRx (CMS Annual)' = SUM ( Fact_Rx_Annual[trx] )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Annual CMS Respivra TRx, 2022–2024.
+	measure 'Respivra TRx (CMS Annual)' = CALCULATE ( [TRx (CMS Annual)], KEEPFILTERS ( Dim_Product[is_our_brand] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: 0 Base
+
+	/// Annual Respivra share, 2022–2024 (three-year trend).
+	measure 'Respivra Share % (CMS Annual)' = DIVIDE ( [Respivra TRx (CMS Annual)], CALCULATE ( [TRx (CMS Annual)], REMOVEFILTERS ( Dim_Product ) ) )
+		formatString: 0.0%
+		displayFolder: 0 Base
+
+	/// Year-to-date Respivra TRx.
+	measure 'Respivra TRx YTD' = TOTALYTD ( [Respivra TRx], Dim_Date[date] )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Quarter-to-date Respivra TRx.
+	measure 'Respivra TRx QTD' = TOTALQTD ( [Respivra TRx], Dim_Date[date] )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra TRx, same period prior year (blank for 2023: 2022 has no monthly data).
+	measure 'Respivra TRx PY' = CALCULATE ( [Respivra TRx], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Prior-year YTD Respivra TRx.
+	measure 'Respivra TRx YTD PY' = CALCULATE ( [Respivra TRx YTD], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra TRx growth vs same period prior year.
+	measure 'Respivra TRx YoY %' =
+			VAR _py = [Respivra TRx PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _py ), DIVIDE ( [Respivra TRx] - _py, _py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Time Intelligence
+
+	/// Rolling 3-month Respivra TRx ending at the last date in context.
+	measure 'Respivra TRx R3M' =
+			CALCULATE (
+			    [Respivra TRx],
+			    DATESINPERIOD ( Dim_Date[date], MAX ( Dim_Date[date] ), -3, MONTH )
+			)
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Market TRx, same period prior year.
+	measure 'Market TRx PY' = CALCULATE ( [Market TRx], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra share, same period prior year.
+	measure 'Respivra Share % PY' = CALCULATE ( [Respivra Share %], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+		formatString: 0.0%
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra share change vs prior year, in percentage points.
+	measure 'Share Change vs PY (pts)' =
+			VAR _py = [Respivra Share % PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _py ), ( [Respivra Share %] - _py ) * 100 )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra share in the prior quarter.
+	measure 'Respivra Share % PQ' = CALCULATE ( [Respivra Share %], DATEADD ( Dim_Date[date], -1, QUARTER ) )
+		formatString: 0.0%
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra share change vs prior quarter, in points. Component 2 of the IC plan uses this metric.
+	measure 'Share Change vs PQ (pts)' =
+			VAR _pq = [Respivra Share % PQ]
+			RETURN
+			    IF ( NOT ISBLANK ( _pq ), ( [Respivra Share %] - _pq ) * 100 )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 1 Time Intelligence
+
+	/// TRx for the products in context, same period prior year (any product, for competitor tables).
+	measure 'TRx PY' = CALCULATE ( [TRx], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+		formatString: #,##0
+		displayFolder: 1 Time Intelligence
+
+	/// TRx growth vs prior year for the products in context.
+	measure 'TRx YoY %' =
+			VAR _py = [TRx PY]
+			RETURN
+			    IF ( NOT ISBLANK ( _py ), DIVIDE ( [TRx] - _py, _py ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Time Intelligence
+
+	/// Share-of-market change vs prior year for the products in context, in points (shows the 2024 brand-to-generic shift).
+	measure 'Product Share Change vs PY (pts)' =
+			VAR _py = CALCULATE ( [Product Share of Market %], SAMEPERIODLASTYEAR ( Dim_Date[date] ) )
+			RETURN
+			    IF ( NOT ISBLANK ( _py ), ( [Product Share of Market %] - _py ) * 100 )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 1 Time Intelligence
+
+	/// Respivra TRx quota (quarterly, by territory; 2024 only).
+	measure 'Quota TRx' = SUM ( Fact_Quota[quota_trx] )
+		formatString: #,##0
+		displayFolder: 2 Quota & Attainment
+
+	/// Respivra TRx restricted to the 2024 plan year (the quota period).
+	measure 'Respivra TRx (Plan Year)' = CALCULATE ( [Respivra TRx], KEEPFILTERS ( Dim_Date[is_plan_year] = TRUE () ) )
+		formatString: #,##0
+		displayFolder: 2 Quota & Attainment
+
+	/// Respivra TRx ÷ quota. Defined for quarter or year contexts only (quotas are quarterly), so a single month returns blank.
+	measure 'Attainment %' =
+			VAR _quota = [Quota TRx]
+			RETURN
+			    IF (
+			        _quota > 0 && NOT HASONEVALUE ( Dim_Date[year_month] ),
+			        DIVIDE ( [Respivra TRx (Plan Year)], _quota )
+			    )
+		formatString: 0.0%
+		displayFolder: 2 Quota & Attainment
+
+	/// Respivra TRx above (+) or below (−) quota.
+	measure 'Quota Gap TRx' = IF ( [Quota TRx] > 0, [Respivra TRx (Plan Year)] - [Quota TRx] )
+		formatString: +#,##0;-#,##0;0
+		displayFolder: 2 Quota & Attainment
+
+	/// RANKX of territories by attainment within the current selection (1 = best).
+	measure 'Attainment Rank' =
+			IF (
+			    ISINSCOPE ( Dim_Territory[territory_name] ),
+			    RANKX ( ALLSELECTED ( Dim_Territory[territory_name] ), [Attainment %], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 2 Quota & Attainment
+
+	/// Territories with attainment ≥ 100%.
+	measure 'Territories at Goal' = COUNTROWS ( FILTER ( VALUES ( Dim_Territory[territory_id] ), [Attainment %] >= 1 ) )
+		formatString: #,##0
+		displayFolder: 2 Quota & Attainment
+
+	/// Share of territories at or above quota.
+	measure '% Territories at Goal' =
+			DIVIDE (
+			    [Territories at Goal],
+			    COUNTROWS ( FILTER ( VALUES ( Dim_Territory[territory_id] ), NOT ISBLANK ( [Attainment %] ) ) )
+			)
+		formatString: 0%
+		displayFolder: 2 Quota & Attainment
+
+	/// Set quota ÷ formula quota (70/30 history/potential). Far from 1.00x = the quota was overridden.
+	measure 'Quota vs Formula' = AVERAGE ( Dim_Territory[quota_vs_formula] )
+		formatString: 0.00x
+		displayFolder: 2 Quota & Attainment
+
+	/// Annual formula quota before any manual override.
+	measure 'Formula Quota TRx' = SUM ( Dim_Territory[quota_formula] )
+		formatString: #,##0
+		displayFolder: 2 Quota & Attainment
+
+	/// Territory-months without a rep in seat (fractional months count).
+	measure 'Vacant Months' = SUMX ( Fact_Coverage, 1 - Fact_Coverage[covered_frac] )
+		formatString: 0.0
+		displayFolder: 2 Quota & Attainment
+
+	/// Average share of each month with a rep in seat.
+	measure 'Territory Coverage %' = AVERAGE ( Fact_Coverage[covered_frac] )
+		formatString: 0.0%
+		displayFolder: 2 Quota & Attainment
+
+	/// Rep calls on prescribers (synthetic, 2024).
+	measure Calls = SUM ( Fact_Calls[calls] )
+		formatString: #,##0
+		displayFolder: 3 Call Activity
+
+	/// Average monthly calls per active rep.
+	measure 'Calls per Rep-Month' = DIVIDE ( [Calls], COUNTROWS ( SUMMARIZE ( Fact_Calls, Fact_Calls[rep_id], Fact_Calls[month_start] ) ) )
+		formatString: 0.0
+		displayFolder: 3 Call Activity
+
+	/// Calls on Tier A–C target prescribers.
+	measure 'Target Calls' = CALCULATE ( [Calls], Fact_Calls[target_tier] <> "Non-target" )
+		formatString: #,##0
+		displayFolder: 3 Call Activity
+
+	/// Share of calls on the call plan's targets.
+	measure 'Target Calls %' = DIVIDE ( [Target Calls], [Calls] )
+		formatString: 0.0%
+		displayFolder: 3 Call Activity
+
+	/// Prescribers on the call plan (Tier A–C).
+	measure Targets = CALCULATE ( COUNTROWS ( Dim_Prescriber ), Dim_Prescriber[target_tier] <> "Non-target" )
+		formatString: #,##0
+		displayFolder: 3 Call Activity
+
+	/// Target prescribers called at least once.
+	measure 'Targets Reached' = CALCULATE ( DISTINCTCOUNT ( Fact_Calls[npi] ), Fact_Calls[target_tier] <> "Non-target" )
+		formatString: #,##0
+		displayFolder: 3 Call Activity
+
+	/// Share of targets called at least once.
+	measure 'Target Reach %' = DIVIDE ( [Targets Reached], [Targets] )
+		formatString: 0.0%
+		displayFolder: 3 Call Activity
+
+	/// Call-plan calls for the plan-year months in context (A = 2/mo, B = 1/mo, C = 1/qtr).
+	measure 'Planned Calls' =
+			VAR _months =
+			    CALCULATE ( DISTINCTCOUNT ( Dim_Date[year_month] ), KEEPFILTERS ( Dim_Date[is_plan_year] = TRUE () ) )
+			RETURN
+			    SUM ( Dim_Prescriber[planned_calls_per_month] ) * _months
+		formatString: #,##0
+		displayFolder: 3 Call Activity
+
+	/// Target calls delivered ÷ planned.
+	measure 'Call Plan Attainment %' = DIVIDE ( [Target Calls], [Planned Calls] )
+		formatString: 0%
+		displayFolder: 3 Call Activity
+
+	/// Plan chosen by the Dim_Plan slicer or bookmark; defaults to the 2024 Current Plan.
+	measure 'Selected Plan ID' = SELECTEDVALUE ( Dim_Plan[plan_id], "2024_CURRENT" )
+		displayFolder: 4 IC Payout
+
+	/// Display name of the selected plan (for dynamic titles).
+	measure 'Selected Plan Name' = SELECTEDVALUE ( Dim_Plan[plan_name], "2024 Current Plan" )
+		displayFolder: 4 IC Payout
+
+	/// Incentive paid under the selected plan (after proration and leaver forfeiture).
+	measure 'IC Payout $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = _plan )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Target incentive for days actually in seat ($8,750 × proration).
+	measure 'IC Target $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[target_prorated] ), Fact_Payout[plan_id] = _plan )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Budget = seats × $8,750 × quarters (full year, all 120 seats = $4.2M). Vacancies count as savings. Meant for territory, district or region contexts.
+	measure 'IC Budget $' =
+			VAR _seats = DISTINCTCOUNT ( Dim_Territory[territory_id] )
+			VAR _quarters =
+			    CALCULATE ( DISTINCTCOUNT ( Dim_Date[quarter_start] ), KEEPFILTERS ( Dim_Date[is_plan_year] = TRUE () ) )
+			RETURN
+			    8750 * _seats * _quarters
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// IC paid ÷ budget.
+	measure 'IC Spend vs Budget %' = DIVIDE ( [IC Payout $], [IC Budget $] )
+		formatString: 0.0%
+		displayFolder: 4 IC Payout
+
+	/// IC paid ÷ prorated target (100% = paid exactly at target).
+	measure 'Payout % of Target' = DIVIDE ( [IC Payout $], [IC Target $] )
+		formatString: 0.0%
+		displayFolder: 4 IC Payout
+
+	/// Reps eligible for at least one quarter in context.
+	measure 'Eligible Reps' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Fact_Payout[rep_id] ),
+			        Fact_Payout[plan_id] = _plan,
+			        Fact_Payout[eligible] = TRUE ()
+			    )
+		formatString: #,##0
+		displayFolder: 4 IC Payout
+
+	/// Reps with a non-zero payout in context.
+	measure 'Reps Earning' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Fact_Payout[rep_id] ),
+			        Fact_Payout[plan_id] = _plan,
+			        Fact_Payout[payout_amount] > 0
+			    )
+		formatString: #,##0
+		displayFolder: 4 IC Payout
+
+	/// Share of eligible reps paid anything (100% in 2024: the threshold never binds).
+	measure '% Reps Earning' = DIVIDE ( [Reps Earning], [Eligible Reps] )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// IC dollars per Respivra TRx in the plan year.
+	measure 'IC Cost per Respivra TRx' = DIVIDE ( [IC Payout $], [Respivra TRx (Plan Year)] )
+		formatString: \$0.00
+		displayFolder: 4 IC Payout
+
+	/// Attainment over the quarters a rep held the seat. Use at rep grain (a territory with two reps in one quarter would double count).
+	measure 'Rep Attainment %' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    DIVIDE (
+			        CALCULATE ( SUM ( Fact_Payout[respivra_trx] ), Fact_Payout[plan_id] = _plan ),
+			        CALCULATE ( SUM ( Fact_Payout[quota_trx] ), Fact_Payout[plan_id] = _plan )
+			    )
+		formatString: 0.0%
+		displayFolder: 4 IC Payout
+
+	/// What the plan would have paid against the formula quota (no manual quota overrides).
+	measure 'Fair Payout $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[fair_payout_amount] ), Fact_Payout[plan_id] = _plan )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Net actual − fair payout (+ overpaid, − underpaid). Overpaid and underpaid offset, so show [Overpaid $] and [Underpaid $] for the story.
+	measure 'Over/Under Paid $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[over_under_paid] ), Fact_Payout[plan_id] = _plan )
+		formatString: +\$#,##0;-\$#,##0;\$0
+		displayFolder: 4 IC Payout
+
+	/// Gross dollars paid above the fair (formula-quota) payout: pay moved to reps with soft quotas.
+	measure 'Overpaid $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[over_under_paid] ), Fact_Payout[plan_id] = _plan, Fact_Payout[over_under_paid] > 0 )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Gross dollars withheld versus the fair payout, shown as a positive amount: pay lost by reps with stretched quotas.
+	measure 'Underpaid $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    - CALCULATE ( SUM ( Fact_Payout[over_under_paid] ), Fact_Payout[plan_id] = _plan, Fact_Payout[over_under_paid] < 0 )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Total pay moved by quota setting (overpaid + underpaid). The net figure hides this because the two offset.
+	measure 'Misallocated Pay $' = [Overpaid $] + [Underpaid $]
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Share of eligible rep-quarters that earned nothing on component 1 (attainment below threshold): 0% under the 2024 plan, 5.7% under the proposed plan.
+	measure '% Rep-Quarters Below Threshold' =
+			VAR _plan = [Selected Plan ID]
+			VAR _el =
+			    CALCULATE ( COUNTROWS ( Fact_Payout ), Fact_Payout[plan_id] = _plan, Fact_Payout[eligible] = TRUE () )
+			VAR _below =
+			    CALCULATE (
+			        COUNTROWS ( Fact_Payout ),
+			        Fact_Payout[plan_id] = _plan,
+			        Fact_Payout[eligible] = TRUE (),
+			        Fact_Payout[comp1_payout_pct] = 0
+			    )
+			RETURN
+			    DIVIDE ( _below + 0, _el )
+		formatString: 0.0%
+		displayFolder: 4 IC Payout
+
+	/// Earned but forfeited by reps who left before quarter end.
+	measure 'Forfeited $' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE ( SUM ( Fact_Payout[forfeited_amount] ), Fact_Payout[plan_id] = _plan )
+		formatString: \$#,##0
+		displayFolder: 4 IC Payout
+
+	/// Average component 1 (TRx attainment) payout %.
+	measure 'Avg Comp 1 Payout %' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( Fact_Payout[comp1_payout_pct] ),
+			        Fact_Payout[plan_id] = _plan,
+			        Fact_Payout[eligible] = TRUE ()
+			    )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// Average component 2 (share change) payout %. Falls 110% → 44% across 2024 quarters under the current plan.
+	measure 'Avg Comp 2 Payout %' =
+			VAR _plan = [Selected Plan ID]
+			RETURN
+			    CALCULATE (
+			        AVERAGE ( Fact_Payout[comp2_payout_pct] ),
+			        Fact_Payout[plan_id] = _plan,
+			        Fact_Payout[eligible] = TRUE ()
+			    )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// RANKX of reps by payout within the selection.
+	measure 'Payout Rank' =
+			IF (
+			    ISINSCOPE ( Dim_Rep[rep_name] ),
+			    RANKX ( ALLSELECTED ( Dim_Rep[rep_name] ), [IC Payout $], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 4 IC Payout
+
+	/// Payout change if the proposed 2025 plan had applied to 2024 results.
+	measure 'Proposed vs Current $' =
+			CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2025_PROPOSED" )
+			    - CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2024_CURRENT" )
+		formatString: +\$#,##0;-\$#,##0;\$0
+		displayFolder: 4 IC Payout
+
+	/// Eligible rep-quarters whose payout % falls in the 'Payout Band' row (histogram).
+	measure 'Rep-Quarters in Band (Plan)' =
+			VAR _plan = [Selected Plan ID]
+			VAR _lo = SELECTEDVALUE ( 'Payout Band'[band_from] )
+			VAR _hi = SELECTEDVALUE ( 'Payout Band'[band_to] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Fact_Payout,
+			            Fact_Payout[plan_id] = _plan
+			                && Fact_Payout[eligible] = TRUE ()
+			                && Fact_Payout[total_payout_pct] >= _lo
+			                && Fact_Payout[total_payout_pct] < _hi
+			        )
+			    )
+		formatString: #,##0
+		displayFolder: 4 IC Payout
+
+	/// Component 1 curve for each plan (line chart: attainment on the axis, plan_name as legend).
+	measure 'Pay Curve Payout %' = AVERAGE ( 'Pay Curve Points'[payout_pct] )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// Stored component 1 curve of the 2024 Current Plan (line next to the simulated curve).
+	measure 'Curve 2024 Current %' = CALCULATE ( AVERAGE ( 'Pay Curve Points'[payout_pct] ), 'Pay Curve Points'[plan_id] = "2024_CURRENT" )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// Stored component 1 curve of the Proposed 2025 Plan.
+	measure 'Curve 2025 Proposed %' = CALCULATE ( AVERAGE ( 'Pay Curve Points'[payout_pct] ), 'Pay Curve Points'[plan_id] = "2025_PROPOSED" )
+		formatString: 0%
+		displayFolder: 4 IC Payout
+
+	/// What-if: attainment below which component 1 pays 0 (default 75%). 50% payout at the threshold is fixed.
+	measure 'Sim Threshold' = ROUND ( SELECTEDVALUE ( 'Sim Threshold'[Threshold], 0.75 ), 4 )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// What-if: payout points per attainment point above 100% (default 2×).
+	measure 'Sim Accelerator Slope' = ROUND ( SELECTEDVALUE ( 'Sim Accelerator'[Accelerator Slope], 2 ), 4 )
+		formatString: 0.00x
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// What-if: attainment where the accelerator stops (default 125%).
+	measure 'Sim Accelerator End' = ROUND ( SELECTEDVALUE ( 'Sim Accelerator End'[Accelerator End], 1.25 ), 4 )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// What-if: maximum payout % of target (default 200%).
+	measure 'Sim Cap' = ROUND ( SELECTEDVALUE ( 'Sim Cap'[Cap], 2 ), 4 )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// What-if: weight of component 1 (TRx attainment); component 2 (share) gets the rest (default 75/25).
+	measure 'Sim Attainment Weight' = ROUND ( SELECTEDVALUE ( 'Sim Attainment Weight'[Attainment Weight], 0.75 ), 4 )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// Weight of component 2 (share change) = 1 − attainment weight.
+	measure 'Sim Share Weight' = ROUND ( 1 - [Sim Attainment Weight], 4 )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// Which share-change grid component 2 uses: the 2024 grid or the mature-brand grid.
+	measure 'Sim Share Grid ID' = SELECTEDVALUE ( 'Sim Share Grid'[plan_id], "2024_CURRENT" )
+		displayFolder: 5 Plan Simulator\Parameters
+
+	/// SWITCH-based payout curve for the Fact_Payout row in context (attainment = TRx ÷ quota, exact integers): threshold → target → accelerator → decelerator → cap. Mirrors curve_payout() in 04_calc_payouts.py.
+	measure 'Sim Comp1 Payout %' =
+			VAR _a = DIVIDE ( MAX ( Fact_Payout[respivra_trx] ), MAX ( Fact_Payout[quota_trx] ) )
+			VAR _t = [Sim Threshold]
+			VAR _tp = 0.5
+			VAR _ae = [Sim Accelerator End]
+			VAR _as = [Sim Accelerator Slope]
+			VAR _de = MAX ( 1.5, _ae )
+			VAR _ds = 1
+			VAR _cap = [Sim Cap]
+			VAR _pae = 1 + ( _ae - 1 ) * _as
+			VAR _pde = _pae + ( _de - _ae ) * _ds
+			VAR _p =
+			    SWITCH (
+			        TRUE (),
+			        _a < _t, 0,
+			        _a < 1, _tp + ( _a - _t ) * ( 1 - _tp ) / ( 1 - _t ),
+			        _a < _ae, 1 + ( _a - 1 ) * _as,
+			        _a < _de, _pae + ( _a - _ae ) * _ds,
+			        _pde + ( _a - _de ) * _ds
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( _a ), MIN ( _p, _cap ) )
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator\Internals
+
+	/// Share-change grid lookup for the Fact_Payout row in context. Mirrors grid_payout().
+	measure 'Sim Comp2 Payout %' =
+			VAR _d = MAX ( Fact_Payout[share_change_pts] )
+			VAR _grid = [Sim Share Grid ID]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _d ),
+			        MAXX (
+			            FILTER (
+			                ALL ( Dim_ShareGrid ),
+			                Dim_ShareGrid[plan_id] = _grid
+			                    && _d >= Dim_ShareGrid[share_change_from_pts]
+			                    && _d < Dim_ShareGrid[share_change_to_pts]
+			            ),
+			            Dim_ShareGrid[payout_pct]
+			        )
+			    )
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator\Internals
+
+	/// Weighted, capped payout % for one rep-quarter. Evaluate inside an iterator over Fact_Payout (context transition).
+	measure 'Sim Payout % (row)' =
+			MIN (
+			    [Sim Attainment Weight] * [Sim Comp1 Payout %] + [Sim Share Weight] * [Sim Comp2 Payout %],
+			    [Sim Cap]
+			)
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator\Internals
+
+	/// Simulated IC spend on 2024 results under the what-if settings. Iterates eligible rep-quarters (roster, proration and leaver forfeiture from Fact_Payout) and applies the simulated curve and grid.
+	measure 'Sim Payout $' =
+			SUMX (
+			    FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" && Fact_Payout[eligible] = TRUE () ),
+			    ROUND ( Fact_Payout[target_prorated] * [Sim Payout % (row)], 2 )
+			)
+		formatString: \$#,##0
+		displayFolder: 5 Plan Simulator
+
+	/// Simulated IC spend ÷ budget.
+	measure 'Sim Spend vs Budget %' = DIVIDE ( [Sim Payout $], [IC Budget $] )
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator
+
+	/// Simulated spend minus actual 2024 spend.
+	measure 'Sim vs Current $' =
+			[Sim Payout $]
+			    - CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2024_CURRENT" )
+		formatString: +\$#,##0;-\$#,##0;\$0
+		displayFolder: 5 Plan Simulator
+
+	/// Share of eligible rep-quarters earning nothing on component 1 under the simulated threshold.
+	measure 'Sim % Below Threshold' =
+			VAR _rows =
+			    FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" && Fact_Payout[eligible] = TRUE () )
+			RETURN
+			    DIVIDE ( COUNTROWS ( FILTER ( _rows, [Sim Comp1 Payout %] = 0 ) ), COUNTROWS ( _rows ) )
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator
+
+	/// Median simulated payout % of target across eligible rep-quarters.
+	measure 'Sim Median Payout %' =
+			MEDIANX (
+			    FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" && Fact_Payout[eligible] = TRUE () ),
+			    [Sim Payout % (row)]
+			)
+		formatString: 0.0%
+		displayFolder: 5 Plan Simulator
+
+	/// Simulated payout distribution: rep-quarters per 'Payout Band' row.
+	measure 'Sim Rep-Quarters in Band' =
+			VAR _lo = SELECTEDVALUE ( 'Payout Band'[band_from] )
+			VAR _hi = SELECTEDVALUE ( 'Payout Band'[band_to] )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" && Fact_Payout[eligible] = TRUE () ),
+			            VAR _p = [Sim Payout % (row)]
+			            RETURN
+			                _p >= _lo && _p < _hi
+			        )
+			    )
+		formatString: #,##0
+		displayFolder: 5 Plan Simulator
+
+	/// Simulated component 1 curve on 'Pay Curve Points'[attainment] (same formula as Sim Comp1 Payout %, kept separate so cross-filtering the curve chart cannot change spend figures).
+	measure 'Sim Curve Payout %' =
+			VAR _a = SELECTEDVALUE ( 'Pay Curve Points'[attainment] )
+			VAR _t = [Sim Threshold]
+			VAR _tp = 0.5
+			VAR _ae = [Sim Accelerator End]
+			VAR _as = [Sim Accelerator Slope]
+			VAR _de = MAX ( 1.5, _ae )
+			VAR _ds = 1
+			VAR _cap = [Sim Cap]
+			VAR _pae = 1 + ( _ae - 1 ) * _as
+			VAR _pde = _pae + ( _de - _ae ) * _ds
+			VAR _p =
+			    SWITCH (
+			        TRUE (),
+			        _a < _t, 0,
+			        _a < 1, _tp + ( _a - _t ) * ( 1 - _tp ) / ( 1 - _t ),
+			        _a < _ae, 1 + ( _a - 1 ) * _as,
+			        _a < _de, _pae + ( _a - _ae ) * _ds,
+			        _pde + ( _a - _de ) * _ds
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( _a ), MIN ( _p, _cap ) )
+		formatString: 0%
+		displayFolder: 5 Plan Simulator
+
+	/// 2024 Respivra TRx gained if each prescriber reached the national share: max(0, market × 35.2% − Respivra).
+	measure 'Opportunity TRx' = SUM ( Dim_Prescriber[opportunity_trx_2024] )
+		formatString: #,##0
+		displayFolder: 6 Targeting & Pareto
+
+	/// 2024 Respivra share from the prescriber dimension (fast, static annual values).
+	measure 'Prescriber Respivra Share 2024' = DIVIDE ( SUM ( Dim_Prescriber[respivra_trx_2024] ), SUM ( Dim_Prescriber[market_trx_2024] ) )
+		formatString: 0.0%
+		displayFolder: 6 Targeting & Pareto
+
+	/// Benchmark share for every row in a visual (national, or the user's RLS scope).
+	measure 'Benchmark Respivra Share 2024' = CALCULATE ( [Prescriber Respivra Share 2024], REMOVEFILTERS ( Dim_Prescriber ), REMOVEFILTERS ( Dim_Territory ) )
+		formatString: 0.0%
+		displayFolder: 6 Targeting & Pareto
+
+	/// Decile 8–10 prescribers (top 30% of market volume) whose Respivra share is below ¾ of the benchmark (about 26% nationally).
+	measure 'High-Potential Low-Share Prescribers' =
+			VAR _bench = [Benchmark Respivra Share 2024]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Dim_Prescriber,
+			            Dim_Prescriber[decile_2024] >= 8
+			                && Dim_Prescriber[respivra_share_2024] < _bench * 0.75
+			        )
+			    )
+		formatString: #,##0
+		displayFolder: 6 Targeting & Pareto
+
+	/// Opportunity TRx held by high-potential, low-share prescribers.
+	measure 'High-Potential Low-Share Opportunity TRx' =
+			VAR _bench = [Benchmark Respivra Share 2024]
+			RETURN
+			    CALCULATE (
+			        [Opportunity TRx],
+			        FILTER (
+			            Dim_Prescriber,
+			            Dim_Prescriber[decile_2024] >= 8
+			                && Dim_Prescriber[respivra_share_2024] < _bench * 0.75
+			        )
+			    )
+		formatString: #,##0
+		displayFolder: 6 Targeting & Pareto
+
+	/// Pareto (80/20) curve: cumulative share of 2024 Respivra TRx from the top N% of writers.
+	measure 'Pareto Cum % Respivra TRx' =
+			VAR _pct = MAX ( Dim_Prescriber[respivra_writer_pctile_2024] )
+			VAR _num =
+			    CALCULATE (
+			        SUM ( Dim_Prescriber[respivra_trx_2024] ),
+			        REMOVEFILTERS ( Dim_Prescriber[respivra_writer_pctile_2024] ),
+			        Dim_Prescriber[respivra_writer_pctile_2024] <= _pct
+			    )
+			VAR _den =
+			    CALCULATE (
+			        SUM ( Dim_Prescriber[respivra_trx_2024] ),
+			        REMOVEFILTERS ( Dim_Prescriber[respivra_writer_pctile_2024] )
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( _pct ), DIVIDE ( _num, _den ) )
+		formatString: 0%
+		displayFolder: 6 Targeting & Pareto
+
+	/// Smallest share of Respivra writers producing 80% of its 2024 TRx (39% nationally).
+	measure '% Writers for 80% of Respivra TRx' =
+			VAR _curve =
+			    ADDCOLUMNS (
+			        FILTER (
+			            ALL ( Dim_Prescriber[respivra_writer_pctile_2024] ),
+			            NOT ISBLANK ( Dim_Prescriber[respivra_writer_pctile_2024] )
+			        ),
+			        "@cum", [Pareto Cum % Respivra TRx]
+			    )
+			RETURN
+			    DIVIDE ( MINX ( FILTER ( _curve, [@cum] >= 0.8 ), Dim_Prescriber[respivra_writer_pctile_2024] ), 100 )
+		formatString: 0%
+		displayFolder: 6 Targeting & Pareto
+
+	/// Dynamic title for the trend chart driven by the 'Metric Selector' field parameter (SUMMARIZE over all three parameter columns avoids the composite-key error).
+	measure 'Title Metric Trend' =
+			VAR _sel =
+			    SELECTCOLUMNS (
+			        SUMMARIZE (
+			            'Metric Selector',
+			            'Metric Selector'[Metric Selector],
+			            'Metric Selector'[Metric Selector Fields],
+			            'Metric Selector'[Metric Selector Order]
+			        ),
+			        "@name", 'Metric Selector'[Metric Selector]
+			    )
+			RETURN
+			    IF ( COUNTROWS ( _sel ) = 1, MAXX ( _sel, [@name] ), "Respivra TRx" ) & " by month"
+		displayFolder: 7 Display
+
+	/// Rep in seat at year end for the selected territory.
+	measure 'Current Rep Name' =
+			VAR _rep = SELECTEDVALUE ( Dim_Territory[current_rep_id] )
+			RETURN
+			    IF ( NOT ISBLANK ( _rep ), LOOKUPVALUE ( Dim_Rep[rep_name], Dim_Rep[rep_id], _rep ) )
+		displayFolder: 7 Display
+
+	/// Header for the drill-through scorecard.
+	measure 'Title Scorecard' =
+			VAR _t = SELECTEDVALUE ( Dim_Territory[territory_name], "Select one territory" )
+			VAR _d = SELECTEDVALUE ( Dim_Territory[district_name] )
+			VAR _r = [Current Rep Name]
+			RETURN
+			    _t & IF ( NOT ISBLANK ( _d ), " · " & _d ) & IF ( NOT ISBLANK ( _r ), " · Rep: " & _r )
+		displayFolder: 7 Display
+
+	/// Dynamic title that follows the Current/Proposed plan bookmark.
+	measure 'Title Plan' = "Pay-for-performance · " & [Selected Plan Name]
+		displayFolder: 7 Display
+
+	/// Python audit total, 2024 Current Plan.
+	measure 'Recon Python Payout $ (2024)' = CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2024_CURRENT" )
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// DAX simulator at default (= 2024 plan) settings, ignoring any slicer positions.
+	measure 'Recon DAX Payout $ (2024)' =
+			CALCULATE (
+			    [Sim Payout $],
+			    REMOVEFILTERS ( 'Sim Threshold' ),
+			    REMOVEFILTERS ( 'Sim Accelerator' ),
+			    REMOVEFILTERS ( 'Sim Accelerator End' ),
+			    REMOVEFILTERS ( 'Sim Cap' ),
+			    REMOVEFILTERS ( 'Sim Attainment Weight' ),
+			    REMOVEFILTERS ( 'Sim Share Grid' )
+			)
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// Must be $0.00 (±$0.05 across all rows from 6-decimal rounding in the CSV).
+	measure 'Recon Payout Diff $ (2024)' = [Recon DAX Payout $ (2024)] - [Recon Python Payout $ (2024)]
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// Python audit total, Proposed 2025 Plan.
+	measure 'Recon Python Payout $ (2025 Proposed)' = CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2025_PROPOSED" )
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// DAX simulator forced to the proposed plan's settings.
+	measure 'Recon DAX Payout $ (2025 Proposed)' =
+			CALCULATE (
+			    [Sim Payout $],
+			    TREATAS ( { 0.9 }, 'Sim Threshold'[Threshold] ),
+			    TREATAS ( { 3 }, 'Sim Accelerator'[Accelerator Slope] ),
+			    TREATAS ( { 1.2 }, 'Sim Accelerator End'[Accelerator End] ),
+			    TREATAS ( { 2 }, 'Sim Cap'[Cap] ),
+			    TREATAS ( { 0.85 }, 'Sim Attainment Weight'[Attainment Weight] ),
+			    TREATAS ( { "2025_PROPOSED" }, 'Sim Share Grid'[plan_id] )
+			)
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// Must be $0.00 (±$0.05).
+	measure 'Recon Payout Diff $ (2025 Proposed)' = [Recon DAX Payout $ (2025 Proposed)] - [Recon Python Payout $ (2025 Proposed)]
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// Largest single rep-quarter difference, DAX vs Python. Must be ≤ $0.01.
+	measure 'Recon Max Row Diff $ (2024)' =
+			CALCULATE (
+			    MAXX (
+			        FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" ),
+			        ABS (
+			            IF ( Fact_Payout[eligible], ROUND ( Fact_Payout[target_prorated] * [Sim Payout % (row)], 2 ), 0 )
+			                - Fact_Payout[payout_amount]
+			        )
+			    ),
+			    REMOVEFILTERS ( 'Sim Threshold' ),
+			    REMOVEFILTERS ( 'Sim Accelerator' ),
+			    REMOVEFILTERS ( 'Sim Accelerator End' ),
+			    REMOVEFILTERS ( 'Sim Cap' ),
+			    REMOVEFILTERS ( 'Sim Attainment Weight' ),
+			    REMOVEFILTERS ( 'Sim Share Grid' )
+			)
+		formatString: \$#,##0.00
+		displayFolder: 9 Reconciliation
+
+	/// Live attainment (Fact_Rx ÷ Fact_Quota) vs Python attainment, worst territory-quarter. Must be < 0.000001.
+	measure 'Recon Max Attainment Diff' =
+			MAXX (
+			    SUMMARIZE (
+			        FILTER ( Fact_Payout, Fact_Payout[plan_id] = "2024_CURRENT" ),
+			        Fact_Payout[territory_id],
+			        Fact_Payout[quarter_start],
+			        Fact_Payout[attainment]
+			    ),
+			    ABS (
+			        CALCULATE (
+			            [Attainment %],
+			            TREATAS ( { Fact_Payout[territory_id] }, Dim_Territory[territory_id] ),
+			            TREATAS ( { Fact_Payout[quarter_start] }, Dim_Date[quarter_start] )
+			        )
+			            - Fact_Payout[attainment]
+			    )
+			)
+		formatString: 0.000000
+		displayFolder: 9 Reconciliation
+
+	/// Monthly allocation (2023–24) vs CMS annual totals. Must be 0.
+	measure 'Recon Monthly vs Annual TRx Diff' =
+			CALCULATE ( [TRx], REMOVEFILTERS ( Dim_Product ), REMOVEFILTERS ( Dim_Date ) )
+			    - CALCULATE (
+			        [TRx (CMS Annual)],
+			        REMOVEFILTERS ( Dim_Product ),
+			        REMOVEFILTERS ( Dim_Date ),
+			        Dim_Date[year] IN { 2023, 2024 }
+			    )
+		formatString: #,##0
+		displayFolder: 9 Reconciliation
+
+	/// Simulator curve at default settings vs the stored 2024 curve points (rounded to 4 dp). Must be ≤ 0.00005.
+	measure 'Recon Max Curve Diff (2024)' =
+			CALCULATE (
+			    MAXX (
+			        FILTER ( ALL ( 'Pay Curve Points' ), 'Pay Curve Points'[plan_id] = "2024_CURRENT" ),
+			        ABS ( [Sim Curve Payout %] - 'Pay Curve Points'[payout_pct] )
+			    ),
+			    REMOVEFILTERS ( 'Sim Threshold' ),
+			    REMOVEFILTERS ( 'Sim Accelerator' ),
+			    REMOVEFILTERS ( 'Sim Accelerator End' ),
+			    REMOVEFILTERS ( 'Sim Cap' )
+			)
+		formatString: 0.000000
+		displayFolder: 9 Reconciliation
+
+	/// One-line pass/fail across all reconciliation checks.
+	measure 'Recon Status' =
+			VAR _ok =
+			    ABS ( [Recon Payout Diff $ (2024)] ) <= 0.05
+			        && ABS ( [Recon Payout Diff $ (2025 Proposed)] ) <= 0.05
+			        && [Recon Max Row Diff $ (2024)] <= 0.01
+			        && [Recon Max Attainment Diff] < 0.000001
+			        && [Recon Monthly vs Annual TRx Diff] = 0
+			        && [Recon Max Curve Diff (2024)] <= 0.00005
+			RETURN
+			    IF ( _ok, "✔ DAX reconciles to Python audit copy", "✘ Reconciliation failed: check the Diff measures" )
+		displayFolder: 9 Reconciliation
+
+	column _
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [_]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "_", 0 )
+

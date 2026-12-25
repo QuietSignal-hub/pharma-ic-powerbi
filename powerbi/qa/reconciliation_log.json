@@ -1,0 +1,52 @@
+[
+  {
+    "check": "sim_equals_audit_2024_CURRENT",
+    "pass": true,
+    "detail": "total diff $0.00, worst row $0.00, rows off by a cent: 0"
+  },
+  {
+    "check": "sim_equals_audit_2025_PROPOSED",
+    "pass": true,
+    "detail": "total diff $0.00, worst row $0.00, rows off by a cent: 0"
+  },
+  {
+    "check": "sim_scenario_S1_THRESHOLD_85",
+    "pass": true,
+    "detail": "sim $3,968,586.94 vs python $3,968,586.94"
+  },
+  {
+    "check": "sim_scenario_S2_THRESHOLD_90",
+    "pass": true,
+    "detail": "sim $3,814,490.07 vs python $3,814,490.07"
+  },
+  {
+    "check": "sim_scenario_S3_ACCEL_3X",
+    "pass": true,
+    "detail": "sim $4,208,314.87 vs python $4,208,314.87"
+  },
+  {
+    "check": "sim_scenario_S4_WEIGHTS_90_10",
+    "pass": true,
+    "detail": "sim $4,265,528.49 vs python $4,265,528.49"
+  },
+  {
+    "check": "sim_scenario_S5_TRX_ONLY",
+    "pass": true,
+    "detail": "sim $4,400,356.42 vs python $4,400,356.42"
+  },
+  {
+    "check": "sim_scenario_S6_CAP_175",
+    "pass": true,
+    "detail": "sim $4,063,286.40 vs python $4,063,286.40"
+  },
+  {
+    "check": "sim_curve_equals_stored_curve_2024",
+    "pass": true,
+    "detail": "max diff 0.000000"
+  },
+  {
+    "check": "monthly_equals_annual_trx_2023_2024",
+    "pass": true,
+    "detail": "diff 0"
+  }
+]

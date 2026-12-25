@@ -1,0 +1,19 @@
+/// What-if slider: payout cap (120–300% of target).
+table 'Sim Cap'
+
+	column Cap
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cap]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Sim Cap' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 120, 300, 10 ), "Cap", [Value] / 100 )
+

@@ -1,0 +1,114 @@
+/// SYNTHETIC rep roster (fake names). One row per rep incl. leavers and replacements. Not related to Dim_Territory (avoids an ambiguous path from Fact_Calls); RLS filters it directly.
+table Dim_Rep
+
+	column rep_id
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: rep_id
+
+	column rep_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rep_name
+
+	column first_name
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: first_name
+
+	column last_name
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: last_name
+
+	column email
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: email
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column district_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: district_id
+
+	column region_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column manager_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: manager_id
+
+	column hire_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: hire_date
+
+	column termination_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: termination_date
+
+	column status_at_plan_year_end
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status_at_plan_year_end
+
+	column tenure_years
+		dataType: double
+		formatString: 0.0
+		summarizeBy: none
+		sourceColumn: tenure_years
+
+	column is_new_hire_plan_year
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_new_hire_plan_year
+
+	column base_salary
+		dataType: double
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: base_salary
+
+	column target_incentive_annual
+		dataType: int64
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: target_incentive_annual
+
+	column effort_index
+		dataType: double
+		isHidden
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: effort_index
+
+	partition Dim_Rep = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\dim_rep.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"rep_id", "rep_name", "first_name", "last_name", "email", "territory_id", "district_id", "region_id", "manager_id", "hire_date", "termination_date", "status_at_plan_year_end", "tenure_years", "is_new_hire_plan_year", "base_salary", "target_incentive_annual", "effort_index"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"rep_id", type text}, {"rep_name", type text}, {"first_name", type text}, {"last_name", type text}, {"email", type text}, {"territory_id", type text}, {"district_id", type text}, {"region_id", type text}, {"manager_id", type text}, {"hire_date", type date}, {"termination_date", type date}, {"status_at_plan_year_end", type text}, {"tenure_years", type number}, {"is_new_hire_plan_year", type logical}, {"base_salary", type number}, {"target_incentive_annual", Int64.Type}, {"effort_index", type number}}, "en-US")
+				in
+				    Typed
+

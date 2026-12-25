@@ -1,0 +1,38 @@
+/// Histogram bands of payout % of target (25-point steps).
+table 'Payout Band'
+
+	column band_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [band_order]
+
+	column band_label
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [band_label]
+		sortByColumn: band_order
+
+	column band_from
+		dataType: double
+		isHidden
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [band_from]
+
+	column band_to
+		dataType: double
+		isHidden
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [band_to]
+
+	partition 'Payout Band' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 175, 25 ), "band_order", INT ( [Value] / 25 ) + 1, "band_label", IF ( [Value] = 175, "175%+", FORMAT ( [Value], "0" ) & "–" & FORMAT ( [Value] + 25, "0" ) & "%" ), "band_from", [Value] / 100, "band_to", IF ( [Value] = 175, 9.99, ( [Value] + 25 ) / 100 ) )
+

@@ -1,0 +1,163 @@
+/// SYNTHETIC sales geography: 4 regions → 12 districts → 120 territories, with quota-setting basis and managers.
+table Dim_Territory
+
+	column territory_id
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column territory_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: territory_name
+
+	column district_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: district_id
+
+	column district_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: district_name
+
+	column region_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column region_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region_name
+
+	column manager_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: manager_id
+
+	column district_manager
+		dataType: string
+		summarizeBy: none
+		sourceColumn: district_manager
+
+	column regional_director
+		dataType: string
+		summarizeBy: none
+		sourceColumn: regional_director
+
+	column current_rep_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: current_rep_id
+
+	column primary_state
+		dataType: string
+		summarizeBy: none
+		dataCategory: StateOrProvince
+		sourceColumn: primary_state
+
+	column states
+		dataType: string
+		summarizeBy: none
+		sourceColumn: states
+
+	column n_zip5
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: n_zip5
+
+	column n_prescribers
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: n_prescribers
+
+	column pct_prescribers_metro
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: pct_prescribers_metro
+
+	column market_trx_2023
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: market_trx_2023
+
+	column respivra_trx_2023
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: respivra_trx_2023
+
+	column respivra_share_2023
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: respivra_share_2023
+
+	/// Annual formula quota (70% history × 1.22 growth / 30% potential).
+	column quota_formula
+		dataType: double
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: quota_formula
+
+	/// Annual quota actually set.
+	column quota_annual
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: quota_annual
+
+	column quota_vs_formula
+		dataType: double
+		formatString: 0.00x
+		summarizeBy: none
+		sourceColumn: quota_vs_formula
+
+	column quota_setting
+		dataType: string
+		summarizeBy: none
+		sourceColumn: quota_setting
+
+	hierarchy Geography
+
+		level Region
+			column: region_name
+
+		level District
+			column: district_name
+
+		level Territory
+			column: territory_name
+
+	partition Dim_Territory = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\dim_territory.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    T = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    BRaw = Csv.Document(File.Contents(DataFolder & "\synthetic\territory_quota_basis.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    B = Table.SelectColumns(Table.PromoteHeaders(BRaw, [PromoteAllScalars = true]), {"territory_id", "quota_formula", "quota_annual", "quota_vs_formula"}),
+				    MRaw = Csv.Document(File.Contents(DataFolder & "\synthetic\dim_manager.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    M = Table.AddColumn(Table.PromoteHeaders(MRaw, [PromoteAllScalars = true]), "manager_name", each [first_name] & " " & [last_name], type text),
+				    DM = Table.RenameColumns(Table.SelectColumns(Table.SelectRows(M, each [role] = "District Manager"), {"manager_id", "manager_name"}), {{"manager_name", "district_manager"}}),
+				    RD = Table.RenameColumns(Table.SelectColumns(Table.SelectRows(M, each [role] = "Regional Director"), {"region_id", "manager_name"}), {{"manager_name", "regional_director"}}),
+				    J1 = Table.ExpandTableColumn(Table.NestedJoin(T, {"territory_id"}, B, {"territory_id"}, "b", JoinKind.LeftOuter), "b", {"quota_formula", "quota_annual", "quota_vs_formula"}),
+				    J2 = Table.ExpandTableColumn(Table.NestedJoin(J1, {"manager_id"}, DM, {"manager_id"}, "dm", JoinKind.LeftOuter), "dm", {"district_manager"}),
+				    J3 = Table.ExpandTableColumn(Table.NestedJoin(J2, {"region_id"}, RD, {"region_id"}, "rd", JoinKind.LeftOuter), "rd", {"regional_director"}),
+				    Prepared = Table.AddColumn(J3, "quota_setting", each let v = Number.From([quota_vs_formula], "en-US") in if v > 1.10 then "Above formula (>110%)" else if v < 0.90 then "Below formula (<90%)" else "In line (90–110%)", type text),
+				    Selected = Table.SelectColumns(Prepared, {"territory_id", "territory_name", "district_id", "district_name", "region_id", "region_name", "manager_id", "district_manager", "regional_director", "current_rep_id", "primary_state", "states", "n_zip5", "n_prescribers", "pct_prescribers_metro", "market_trx_2023", "respivra_trx_2023", "respivra_share_2023", "quota_formula", "quota_annual", "quota_vs_formula", "quota_setting"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"territory_id", type text}, {"territory_name", type text}, {"district_id", type text}, {"district_name", type text}, {"region_id", type text}, {"region_name", type text}, {"manager_id", type text}, {"district_manager", type text}, {"regional_director", type text}, {"current_rep_id", type text}, {"primary_state", type text}, {"states", type text}, {"n_zip5", Int64.Type}, {"n_prescribers", Int64.Type}, {"pct_prescribers_metro", type number}, {"market_trx_2023", Int64.Type}, {"respivra_trx_2023", Int64.Type}, {"respivra_share_2023", type number}, {"quota_formula", type number}, {"quota_annual", Int64.Type}, {"quota_vs_formula", type number}, {"quota_setting", type text}}, "en-US")
+				in
+				    Typed
+

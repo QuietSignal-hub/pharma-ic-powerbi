@@ -1,0 +1,29 @@
+/// Simulator choice of share-change grid.
+table 'Sim Share Grid'
+
+	column plan_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [plan_id]
+
+	column 'Share Grid'
+		dataType: string
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Share Grid]
+		sortByColumn: grid_order
+
+	column grid_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [grid_order]
+
+	partition 'Sim Share Grid' = calculated
+		mode: import
+		source = DATATABLE ( "plan_id", STRING, "Share Grid", STRING, "grid_order", INTEGER, { { "2024_CURRENT", "2024 grid (100% at +1.0 to +1.5 pts)", 1 }, { "2025_PROPOSED", "Mature-brand grid (100% at +0.25 to +0.75 pts)", 2 } } )
+

@@ -1,0 +1,53 @@
+/// SYNTHETIC rep calls per prescriber per month, 2024.
+table Fact_Calls
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column rep_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: rep_id
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column npi
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: npi
+
+	column calls
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: calls
+
+	column target_tier
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: target_tier
+
+	partition Fact_Calls = m
+		mode: import
+		source =
+				let
+				    Files = {"synthetic\fact_calls_2024.parquet"},
+				    Prepared = Table.Combine(List.Transform(Files, each Parquet.Document(File.Contents(DataFolder & "\" & _)))),
+				    Selected = Table.SelectColumns(Prepared, {"month_start", "rep_id", "territory_id", "npi", "calls", "target_tier"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"month_start", type date}, {"rep_id", type text}, {"territory_id", type text}, {"npi", Int64.Type}, {"calls", Int64.Type}, {"target_tier", type text}}, "en-US")
+				in
+				    Typed
+

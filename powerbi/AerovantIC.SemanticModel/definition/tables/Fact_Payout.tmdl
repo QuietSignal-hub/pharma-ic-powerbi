@@ -1,0 +1,196 @@
+/// SYNTHETIC audit copy of IC payouts from scripts/04_calc_payouts.py. Grain: plan × rep × quarter. Holds both plans: filter plan_id (payout measures do this via [Selected Plan ID]).
+table Fact_Payout
+
+	column plan_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column plan_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_name
+
+	column rep_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: rep_id
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column quarter_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+	column days_in_quarter
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_in_quarter
+
+	column days_in_seat
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: days_in_seat
+
+	column proration
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: proration
+
+	column left_before_quarter_end
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: left_before_quarter_end
+
+	column eligible
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: eligible
+
+	column quota_trx
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: quota_trx
+
+	column respivra_trx
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: respivra_trx
+
+	column attainment
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: attainment
+
+	column comp1_payout_pct
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: comp1_payout_pct
+
+	column share_metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: share_metric
+
+	column share_change_pts
+		dataType: double
+		formatString: +0.00;-0.00;0.00
+		summarizeBy: none
+		sourceColumn: share_change_pts
+
+	column comp2_payout_pct
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: comp2_payout_pct
+
+	column weighted_payout_pct
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: weighted_payout_pct
+
+	column total_payout_pct
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: total_payout_pct
+
+	column target_incentive_qtr
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: target_incentive_qtr
+
+	column target_prorated
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: target_prorated
+
+	column payout_earned
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: payout_earned
+
+	column payout_amount
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: payout_amount
+
+	column forfeited_amount
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: forfeited_amount
+
+	column fair_quota_trx
+		dataType: double
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: fair_quota_trx
+
+	column fair_attainment
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: fair_attainment
+
+	column fair_total_payout_pct
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: fair_total_payout_pct
+
+	column fair_payout_amount
+		dataType: double
+		formatString: \$#,##0.00
+		summarizeBy: none
+		sourceColumn: fair_payout_amount
+
+	column over_under_paid
+		dataType: double
+		formatString: +\$#,##0.00;-\$#,##0.00;\$0.00
+		summarizeBy: none
+		sourceColumn: over_under_paid
+
+	partition Fact_Payout = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\fact_payout.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "plan_name", "rep_id", "territory_id", "year", "quarter", "quarter_start", "days_in_quarter", "days_in_seat", "proration", "left_before_quarter_end", "eligible", "quota_trx", "respivra_trx", "attainment", "comp1_payout_pct", "share_metric", "share_change_pts", "comp2_payout_pct", "weighted_payout_pct", "total_payout_pct", "target_incentive_qtr", "target_prorated", "payout_earned", "payout_amount", "forfeited_amount", "fair_quota_trx", "fair_attainment", "fair_total_payout_pct", "fair_payout_amount", "over_under_paid"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"plan_name", type text}, {"rep_id", type text}, {"territory_id", type text}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"quarter_start", type date}, {"days_in_quarter", Int64.Type}, {"days_in_seat", Int64.Type}, {"proration", type number}, {"left_before_quarter_end", type logical}, {"eligible", type logical}, {"quota_trx", Int64.Type}, {"respivra_trx", Int64.Type}, {"attainment", type number}, {"comp1_payout_pct", type number}, {"share_metric", type text}, {"share_change_pts", type number}, {"comp2_payout_pct", type number}, {"weighted_payout_pct", type number}, {"total_payout_pct", type number}, {"target_incentive_qtr", type number}, {"target_prorated", type number}, {"payout_earned", type number}, {"payout_amount", type number}, {"forfeited_amount", type number}, {"fair_quota_trx", type number}, {"fair_attainment", type number}, {"fair_total_payout_pct", type number}, {"fair_payout_amount", type number}, {"over_under_paid", type number}}, "en-US")
+				in
+				    Typed
+

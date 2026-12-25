@@ -1,0 +1,68 @@
+relationship rel_FactRx_month_start_DimDate
+	fromColumn: Fact_Rx.month_start
+	toColumn: Dim_Date.date
+
+relationship rel_FactRx_npi_DimPrescriber
+	fromColumn: Fact_Rx.npi
+	toColumn: Dim_Prescriber.npi
+
+relationship rel_FactRx_product_id_DimProduct
+	fromColumn: Fact_Rx.product_id
+	toColumn: Dim_Product.product_id
+
+relationship rel_FactRxAnnual_year_start_DimDate
+	fromColumn: Fact_Rx_Annual.year_start
+	toColumn: Dim_Date.date
+
+relationship rel_FactRxAnnual_npi_DimPrescriber
+	fromColumn: Fact_Rx_Annual.npi
+	toColumn: Dim_Prescriber.npi
+
+relationship rel_FactRxAnnual_product_id_DimProduct
+	fromColumn: Fact_Rx_Annual.product_id
+	toColumn: Dim_Product.product_id
+
+relationship rel_DimPrescriber_territory_id_DimTerritory
+	fromColumn: Dim_Prescriber.territory_id
+	toColumn: Dim_Territory.territory_id
+
+relationship rel_FactQuota_territory_id_DimTerritory
+	fromColumn: Fact_Quota.territory_id
+	toColumn: Dim_Territory.territory_id
+
+relationship rel_FactQuota_quarter_start_DimDate
+	fromColumn: Fact_Quota.quarter_start
+	toColumn: Dim_Date.date
+
+relationship rel_FactCalls_npi_DimPrescriber
+	fromColumn: Fact_Calls.npi
+	toColumn: Dim_Prescriber.npi
+
+relationship rel_FactCalls_rep_id_DimRep
+	fromColumn: Fact_Calls.rep_id
+	toColumn: Dim_Rep.rep_id
+
+relationship rel_FactCalls_month_start_DimDate
+	fromColumn: Fact_Calls.month_start
+	toColumn: Dim_Date.date
+
+relationship rel_FactCoverage_territory_id_DimTerritory
+	fromColumn: Fact_Coverage.territory_id
+	toColumn: Dim_Territory.territory_id
+
+relationship rel_FactCoverage_month_start_DimDate
+	fromColumn: Fact_Coverage.month_start
+	toColumn: Dim_Date.date
+
+relationship rel_FactPayout_territory_id_DimTerritory
+	fromColumn: Fact_Payout.territory_id
+	toColumn: Dim_Territory.territory_id
+
+relationship rel_FactPayout_rep_id_DimRep
+	fromColumn: Fact_Payout.rep_id
+	toColumn: Dim_Rep.rep_id
+
+relationship rel_FactPayout_quarter_start_DimDate
+	fromColumn: Fact_Payout.quarter_start
+	toColumn: Dim_Date.date
+

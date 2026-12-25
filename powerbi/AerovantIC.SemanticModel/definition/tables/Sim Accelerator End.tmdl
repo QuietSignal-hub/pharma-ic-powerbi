@@ -1,0 +1,19 @@
+/// What-if slider: attainment where the accelerator ends (105–150%).
+table 'Sim Accelerator End'
+
+	column 'Accelerator End'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Accelerator End]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Sim Accelerator End' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 105, 150, 5 ), "Accelerator End", [Value] / 100 )
+

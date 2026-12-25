@@ -1,0 +1,9 @@
+role 'Regional Director'
+	modelPermission: read
+
+	tablePermission Dim_Territory = Dim_Territory[region_id] IN CALCULATETABLE ( VALUES ( Sec_UserAccess[region_id] ), Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission Dim_Rep = Dim_Rep[region_id] IN CALCULATETABLE ( VALUES ( Sec_UserAccess[region_id] ), Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission Sec_UserAccess = Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () )
+

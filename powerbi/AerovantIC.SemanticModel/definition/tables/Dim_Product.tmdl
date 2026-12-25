@@ -1,0 +1,66 @@
+/// 18 respiratory maintenance inhalers in the market basket. Respivra = product 1 (the renamed proxy brand).
+table Dim_Product
+
+	column product_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_name
+		sortByColumn: sort_order
+
+	column product_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_type
+
+	column generic_name
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: generic_name
+
+	column molecule_family
+		dataType: string
+		summarizeBy: none
+		sourceColumn: molecule_family
+
+	column therapeutic_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: therapeutic_class
+
+	column competitive_segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: competitive_segment
+
+	column is_our_brand
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_our_brand
+
+	column sort_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: sort_order
+
+	partition Dim_Product = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\processed\dim_product.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"product_id", "product_name", "product_type", "generic_name", "molecule_family", "therapeutic_class", "competitive_segment", "is_our_brand", "sort_order"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"product_id", Int64.Type}, {"product_name", type text}, {"product_type", type text}, {"generic_name", type text}, {"molecule_family", type text}, {"therapeutic_class", type text}, {"competitive_segment", type text}, {"is_our_brand", type logical}, {"sort_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+

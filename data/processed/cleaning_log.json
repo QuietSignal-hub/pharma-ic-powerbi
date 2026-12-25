@@ -1,0 +1,213 @@
+{
+  "generated_at_utc": "2026-12-25T15:48:45+00:00",
+  "passed": true,
+  "checks": {
+    "fact_trx_equals_waterfall": true,
+    "fact_key_unique": true,
+    "every_fact_npi_in_dim": true,
+    "every_fact_product_in_dim": true,
+    "dim_prescriber_npi_unique": true,
+    "all_states_us_dc": true,
+    "all_specialties_mapped": true,
+    "deciles_1_to_10_each_about_10pct": true,
+    "no_proxy_name_in_outputs": true,
+    "zip5_coverage_at_least_99pct": true,
+    "exactly_one_our_brand": true
+  },
+  "waterfall": [
+    {
+      "step": "0. Raw basket extract (all specialties, all geographies)",
+      "year": 2022,
+      "rows": 427282,
+      "prescribers": 156650,
+      "market_trx": 14056790,
+      "respivra_trx": 3515422,
+      "respivra_share": 0.2501
+    },
+    {
+      "step": "0. Raw basket extract (all specialties, all geographies)",
+      "year": 2023,
+      "rows": 445806,
+      "prescribers": 161894,
+      "market_trx": 15094114,
+      "respivra_trx": 4532469,
+      "respivra_share": 0.3003
+    },
+    {
+      "step": "0. Raw basket extract (all specialties, all geographies)",
+      "year": 2024,
+      "rows": 473583,
+      "prescribers": 165362,
+      "market_trx": 16374456,
+      "respivra_trx": 5725949,
+      "respivra_share": 0.3497
+    },
+    {
+      "step": "1. Keep 50 states + DC (latest practice state)",
+      "year": 2022,
+      "rows": 423534,
+      "prescribers": 155157,
+      "market_trx": 13863294,
+      "respivra_trx": 3496864,
+      "respivra_share": 0.2522
+    },
+    {
+      "step": "1. Keep 50 states + DC (latest practice state)",
+      "year": 2023,
+      "rows": 441987,
+      "prescribers": 160422,
+      "market_trx": 14886480,
+      "respivra_trx": 4504284,
+      "respivra_share": 0.3026
+    },
+    {
+      "step": "1. Keep 50 states + DC (latest practice state)",
+      "year": 2024,
+      "rows": 469704,
+      "prescribers": 163922,
+      "market_trx": 16158649,
+      "respivra_trx": 5686761,
+      "respivra_share": 0.3519
+    },
+    {
+      "step": "2. Keep target specialties (latest specialty)",
+      "year": 2022,
+      "rows": 413381,
+      "prescribers": 149562,
+      "market_trx": 13603099,
+      "respivra_trx": 3440604,
+      "respivra_share": 0.2529
+    },
+    {
+      "step": "2. Keep target specialties (latest specialty)",
+      "year": 2023,
+      "rows": 431249,
+      "prescribers": 154663,
+      "market_trx": 14608662,
+      "respivra_trx": 4430939,
+      "respivra_share": 0.3033
+    },
+    {
+      "step": "2. Keep target specialties (latest specialty)",
+      "year": 2024,
+      "rows": 458329,
+      "prescribers": 158066,
+      "market_trx": 15863321,
+      "respivra_trx": 5586384,
+      "respivra_share": 0.3522
+    }
+  ],
+  "dropped_trx_by_state_code": {
+    "PR": 611844,
+    "GU": 1556,
+    "AE": 1212,
+    "VI": 1165,
+    "XX": 383,
+    "AP": 282,
+    "ZZ": 275,
+    "MP": 220
+  },
+  "dropped_trx_by_specialty_top25": {
+    "Hospitalist": 148577,
+    "Emergency Medicine": 108969,
+    "Cardiology": 98792,
+    "Sleep Medicine": 80738,
+    "Pediatric Medicine": 56459,
+    "Student in an Organized Health Care Education/Training Program": 49910,
+    "Infectious Disease": 30005,
+    "Osteopathic Manipulative Medicine": 28700,
+    "Nephrology": 26174,
+    "Pharmacist": 21207,
+    "Otolaryngology": 17822,
+    "Certified Clinical Nurse Specialist": 17299,
+    "General Surgery": 14686,
+    "Physical Medicine and Rehabilitation": 11778,
+    "Diagnostic Radiology": 10920,
+    "Hospice and Palliative Care": 9427,
+    "Hematology-Oncology": 8733,
+    "Obstetrics & Gynecology": 7913,
+    "Preventive Medicine": 7320,
+    "Rheumatology": 7206,
+    "Endocrinology": 6697,
+    "Gastroenterology": 6622,
+    "Specialist": 5937,
+    "Interventional Cardiology": 5682,
+    "Registered Nurse": 5370
+  },
+  "geo_match": {
+    "npis": 218372,
+    "zip_matched": 218367,
+    "zip_from_attr_year": 218367,
+    "state_agrees_with_drug_file": 218367,
+    "in_universe_with_zip": 206166,
+    "urbanicity_counts": {
+      "Metropolitan": 167161,
+      "Micropolitan": 20657,
+      "Small town": 12302,
+      "Rural": 5905,
+      "Unknown": 141
+    }
+  },
+  "decile_profile": {
+    "0": {
+      "prescribers": 48100,
+      "market_trx": 0,
+      "volume_share": 0.0
+    },
+    "1": {
+      "prescribers": 75774,
+      "market_trx": 1586329,
+      "volume_share": 0.1
+    },
+    "2": {
+      "prescribers": 29675,
+      "market_trx": 1586306,
+      "volume_share": 0.1
+    },
+    "3": {
+      "prescribers": 18574,
+      "market_trx": 1586259,
+      "volume_share": 0.1
+    },
+    "4": {
+      "prescribers": 12718,
+      "market_trx": 1586284,
+      "volume_share": 0.1
+    },
+    "5": {
+      "prescribers": 8669,
+      "market_trx": 1586394,
+      "volume_share": 0.1
+    },
+    "6": {
+      "prescribers": 5460,
+      "market_trx": 1586273,
+      "volume_share": 0.1
+    },
+    "7": {
+      "prescribers": 3149,
+      "market_trx": 1586047,
+      "volume_share": 0.1
+    },
+    "8": {
+      "prescribers": 1960,
+      "market_trx": 1586696,
+      "volume_share": 0.1
+    },
+    "9": {
+      "prescribers": 1309,
+      "market_trx": 1585278,
+      "volume_share": 0.0999
+    },
+    "10": {
+      "prescribers": 778,
+      "market_trx": 1587455,
+      "volume_share": 0.1001
+    }
+  },
+  "outputs": {
+    "fact_rx_annual.parquet": 1302959,
+    "dim_prescriber.parquet": 206166,
+    "dim_product.csv": 18
+  }
+}

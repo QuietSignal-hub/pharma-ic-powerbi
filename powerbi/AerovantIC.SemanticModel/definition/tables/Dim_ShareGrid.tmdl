@@ -1,0 +1,56 @@
+/// Component 2 share-change grids (±999 = open-ended band). Used by the simulator's grid lookup.
+table Dim_ShareGrid
+
+	column plan_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column band_order
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: band_order
+
+	column share_metric
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: share_metric
+
+	column share_change_from_pts
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: share_change_from_pts
+
+	column share_change_to_pts
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: share_change_to_pts
+
+	column payout_pct
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_pct
+
+	column band_label
+		dataType: string
+		summarizeBy: none
+		sourceColumn: band_label
+		sortByColumn: band_order
+
+	partition Dim_ShareGrid = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\dim_share_grid.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    G = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Prepared = Table.AddColumn(G, "band_label", each let f = Number.From([share_change_from_pts], "en-US"), t = Number.From([share_change_to_pts], "en-US") in if f <= -999 then "< " & Number.ToText(t, "0.00") & " pts" else if t >= 999 then "≥ " & Number.ToText(f, "0.00") & " pts" else Number.ToText(f, "0.00") & " to " & Number.ToText(t, "0.00") & " pts", type text),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "band_order", "share_metric", "share_change_from_pts", "share_change_to_pts", "payout_pct", "band_label"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"band_order", Int64.Type}, {"share_metric", type text}, {"share_change_from_pts", type number}, {"share_change_to_pts", type number}, {"payout_pct", type number}, {"band_label", type text}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,20 @@
+user_email,user_name,role,region_id,district_id
+diane.anderson@aerovant.example,Diane Anderson,National,,
+christopher.rivera@aerovant.example,Christopher Rivera,National,,
+michael.martinez@aerovant.example,Michael Martinez,National,,
+carl.cooper@aerovant.example,Carl Cooper,Regional Director,R1,
+troy.chambers@aerovant.example,Troy Chambers,District Manager,R1,D01
+marie.mccoy@aerovant.example,Marie Mccoy,District Manager,R1,D02
+erik.ramsey@aerovant.example,Erik Ramsey,District Manager,R1,D03
+jacob.sellers@aerovant.example,Jacob Sellers,Regional Director,R2,
+mallory.brown@aerovant.example,Mallory Brown,District Manager,R2,D04
+victoria.miller@aerovant.example,Victoria Miller,District Manager,R2,D05
+angela.wilson@aerovant.example,Angela Wilson,District Manager,R2,D06
+travis.brewer@aerovant.example,Travis Brewer,Regional Director,R3,
+carla.white@aerovant.example,Carla White,District Manager,R3,D07
+george.owens@aerovant.example,George Owens,District Manager,R3,D08
+james.mckinney@aerovant.example,James Mckinney,District Manager,R3,D09
+lindsey.johnston@aerovant.example,Lindsey Johnston,Regional Director,R4,
+andrew.pitts@aerovant.example,Andrew Pitts,District Manager,R4,D10
+richard.joseph@aerovant.example,Richard Joseph,District Manager,R4,D11
+kenneth.ingram@aerovant.example,Kenneth Ingram,District Manager,R4,D12

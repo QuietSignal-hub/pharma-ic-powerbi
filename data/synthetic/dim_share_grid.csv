@@ -1,0 +1,15 @@
+plan_id,band_order,share_metric,share_change_from_pts,share_change_to_pts,payout_pct
+2024_CURRENT,1,qoq,-999.0,0.0,0.0
+2024_CURRENT,2,qoq,0.0,0.5,0.5
+2024_CURRENT,3,qoq,0.5,1.0,0.75
+2024_CURRENT,4,qoq,1.0,1.5,1.0
+2024_CURRENT,5,qoq,1.5,2.0,1.25
+2024_CURRENT,6,qoq,2.0,3.0,1.5
+2024_CURRENT,7,qoq,3.0,999.0,2.0
+2025_PROPOSED,1,qoq,-999.0,-0.5,0.0
+2025_PROPOSED,2,qoq,-0.5,0.0,0.5
+2025_PROPOSED,3,qoq,0.0,0.25,0.75
+2025_PROPOSED,4,qoq,0.25,0.75,1.0
+2025_PROPOSED,5,qoq,0.75,1.25,1.25
+2025_PROPOSED,6,qoq,1.25,2.0,1.5
+2025_PROPOSED,7,qoq,2.0,999.0,2.0

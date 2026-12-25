@@ -1,0 +1,48 @@
+/// SYNTHETIC quarterly Respivra TRx quotas by territory (2024 plan year).
+table Fact_Quota
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column quarter_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+	column year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column quota_trx
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: quota_trx
+
+	partition Fact_Quota = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\fact_quota.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"territory_id", "quarter_start", "year", "quarter", "quota_trx"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"territory_id", type text}, {"quarter_start", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"quota_trx", Int64.Type}}, "en-US")
+				in
+				    Typed
+

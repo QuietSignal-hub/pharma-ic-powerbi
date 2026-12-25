@@ -1,0 +1,194 @@
+/// REAL CMS prescribers (latest-year specialty and location) with SYNTHETIC territory alignment and call-plan tier.
+table Dim_Prescriber
+
+	column npi
+		dataType: int64
+		isKey
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: npi
+
+	column prescriber_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: prescriber_name
+
+	column last_name
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: last_name
+
+	column first_name
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: first_name
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		summarizeBy: none
+		dataCategory: StateOrProvince
+		sourceColumn: state
+
+	column zip5
+		dataType: string
+		summarizeBy: none
+		dataCategory: PostalCode
+		sourceColumn: zip5
+
+	column zip3
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: zip3
+
+	column ruca
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: ruca
+
+	column urbanicity
+		dataType: string
+		summarizeBy: none
+		sourceColumn: urbanicity
+
+	column specialty
+		dataType: string
+		summarizeBy: none
+		sourceColumn: specialty
+
+	column specialty_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: specialty_group
+
+	column specialty_source
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: specialty_source
+
+	column first_year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: first_year
+
+	column last_year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: last_year
+
+	column n_years_active
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: n_years_active
+
+	column market_trx_2024
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: market_trx_2024
+
+	column respivra_trx_2024
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: respivra_trx_2024
+
+	column respivra_share_2024
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: respivra_share_2024
+
+	column decile_2024
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: decile_2024
+
+	column decile_band
+		dataType: string
+		summarizeBy: none
+		sourceColumn: decile_band
+
+	column respivra_rank_2024
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: respivra_rank_2024
+
+	/// Top-N% bucket of 2024 Respivra writers (1 = top 1%); blank for non-writers. Pareto axis.
+	column respivra_writer_pctile_2024
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: respivra_writer_pctile_2024
+
+	column opportunity_trx_2024
+		dataType: int64
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: opportunity_trx_2024
+
+	column territory_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: territory_id
+
+	column zip_imputed
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: zip_imputed
+
+	column rank_in_territory
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rank_in_territory
+
+	/// SYNTHETIC call-plan tier (A/B/C/Non-target).
+	column target_tier
+		dataType: string
+		summarizeBy: none
+		sourceColumn: target_tier
+
+	column planned_calls_per_month
+		dataType: double
+		isHidden
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: planned_calls_per_month
+
+	partition Dim_Prescriber = m
+		mode: import
+		source =
+				let
+				    P = Parquet.Document(File.Contents(DataFolder & "\processed\dim_prescriber.parquet")),
+				    A = Table.SelectColumns(Parquet.Document(File.Contents(DataFolder & "\synthetic\prescriber_alignment.parquet")), {"npi", "territory_id", "zip_imputed", "rank_in_territory", "target_tier", "planned_calls_per_month"}),
+				    Joined = Table.NestedJoin(P, {"npi"}, A, {"npi"}, "al", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "al", {"territory_id", "zip_imputed", "rank_in_territory", "target_tier", "planned_calls_per_month"}),
+				    Named = Table.AddColumn(Expanded, "prescriber_name", each Text.Combine({Text.Proper([last_name]), Text.Proper([first_name])}, ", "), type text),
+				    Prepared = Table.AddColumn(Named, "decile_band", each if [decile_2024] >= 8 then "High (D8–10)" else if [decile_2024] >= 4 then "Medium (D4–7)" else if [decile_2024] >= 1 then "Low (D1–3)" else "No 2024 Rx", type text),
+				    Selected = Table.SelectColumns(Prepared, {"npi", "prescriber_name", "last_name", "first_name", "city", "state", "zip5", "zip3", "ruca", "urbanicity", "specialty", "specialty_group", "specialty_source", "first_year", "last_year", "n_years_active", "market_trx_2024", "respivra_trx_2024", "respivra_share_2024", "decile_2024", "decile_band", "respivra_rank_2024", "respivra_writer_pctile_2024", "opportunity_trx_2024", "territory_id", "zip_imputed", "rank_in_territory", "target_tier", "planned_calls_per_month"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"npi", Int64.Type}, {"prescriber_name", type text}, {"last_name", type text}, {"first_name", type text}, {"city", type text}, {"state", type text}, {"zip5", type text}, {"zip3", type text}, {"ruca", type text}, {"urbanicity", type text}, {"specialty", type text}, {"specialty_group", type text}, {"specialty_source", type text}, {"first_year", Int64.Type}, {"last_year", Int64.Type}, {"n_years_active", Int64.Type}, {"market_trx_2024", Int64.Type}, {"respivra_trx_2024", Int64.Type}, {"respivra_share_2024", type number}, {"decile_2024", Int64.Type}, {"decile_band", type text}, {"respivra_rank_2024", Int64.Type}, {"respivra_writer_pctile_2024", Int64.Type}, {"opportunity_trx_2024", Int64.Type}, {"territory_id", type text}, {"zip_imputed", type logical}, {"rank_in_territory", Int64.Type}, {"target_tier", type text}, {"planned_calls_per_month", type number}}, "en-US")
+				in
+				    Typed
+

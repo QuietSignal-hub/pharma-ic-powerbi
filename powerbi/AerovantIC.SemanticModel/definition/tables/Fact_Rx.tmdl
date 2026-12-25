@@ -1,0 +1,57 @@
+/// REAL CMS Part D volume split into months (synthetic monthly allocation; annual totals reconcile exactly). Grain: month × prescriber × product, 2023–2024.
+table Fact_Rx
+
+	column month_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column npi
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: npi
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// Claims incl. refills (CMS Tot_Clms) allocated to the month.
+	column trx
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: trx
+
+	column fills_30day
+		dataType: double
+		isHidden
+		formatString: #,##0.0
+		summarizeBy: sum
+		sourceColumn: fills_30day
+
+	column drug_cost
+		dataType: double
+		isHidden
+		formatString: \$#,##0
+		summarizeBy: sum
+		sourceColumn: drug_cost
+
+	partition Fact_Rx = m
+		mode: import
+		source =
+				let
+				    Files = {"synthetic\fact_rx_monthly_2023.parquet", "synthetic\fact_rx_monthly_2024.parquet"},
+				    Prepared = Table.Combine(List.Transform(Files, each Parquet.Document(File.Contents(DataFolder & "\" & _)))),
+				    Selected = Table.SelectColumns(Prepared, {"month_start", "npi", "product_id", "trx", "fills_30day", "drug_cost"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"month_start", type date}, {"npi", Int64.Type}, {"product_id", Int64.Type}, {"trx", Int64.Type}, {"fills_30day", type number}, {"drug_cost", type number}}, "en-US")
+				in
+				    Typed
+

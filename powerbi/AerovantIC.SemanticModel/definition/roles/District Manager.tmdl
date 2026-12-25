@@ -1,0 +1,9 @@
+role 'District Manager'
+	modelPermission: read
+
+	tablePermission Dim_Territory = Dim_Territory[district_id] IN CALCULATETABLE ( VALUES ( Sec_UserAccess[district_id] ), Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission Dim_Rep = Dim_Rep[district_id] IN CALCULATETABLE ( VALUES ( Sec_UserAccess[district_id] ), Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () ) )
+
+	tablePermission Sec_UserAccess = Sec_UserAccess[user_email] = LOWER ( USERPRINCIPALNAME () )
+

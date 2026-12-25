@@ -1,0 +1,19 @@
+/// What-if slider: component 1 weight (50–100%); share gets the rest.
+table 'Sim Attainment Weight'
+
+	column 'Attainment Weight'
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Attainment Weight]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Sim Attainment Weight' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 50, 100, 5 ), "Attainment Weight", [Value] / 100 )
+

@@ -1,0 +1,35 @@
+/// The two IC plans (slicer / bookmark target). Disconnected: payout measures read it through [Selected Plan ID].
+table Dim_Plan
+
+	column plan_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column plan_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_name
+		sortByColumn: plan_order
+
+	column plan_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: plan_order
+
+	partition Dim_Plan = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\scenario_results.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    S = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Plans = Table.SelectColumns(Table.SelectRows(S, each [type] = "Plan"), {"plan_id", "plan_name"}),
+				    Prepared = Table.AddIndexColumn(Plans, "plan_order", 1, 1, Int64.Type),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "plan_name", "plan_order"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"plan_name", type text}, {"plan_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+

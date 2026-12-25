@@ -1,0 +1,137 @@
+/// Python results for both plans and six single-lever scenarios (national, 2024 data).
+table Scenario_Results
+
+	column plan_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: type
+
+	column plan_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_name
+
+	column ic_spend
+		dataType: double
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: ic_spend
+
+	column ic_budget
+		dataType: int64
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: ic_budget
+
+	column spend_vs_budget
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: spend_vs_budget
+
+	column spend_vs_target_pool
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: spend_vs_target_pool
+
+	column ic_cost_per_respivra_trx
+		dataType: double
+		formatString: \$0.00
+		summarizeBy: none
+		sourceColumn: ic_cost_per_respivra_trx
+
+	column rep_quarters_eligible
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: rep_quarters_eligible
+
+	column pct_rep_quarters_paid
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: pct_rep_quarters_paid
+
+	column pct_rep_quarters_below_threshold
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: pct_rep_quarters_below_threshold
+
+	column pct_rep_quarters_at_cap
+		dataType: double
+		formatString: 0.0%
+		summarizeBy: none
+		sourceColumn: pct_rep_quarters_at_cap
+
+	column payout_pct_p10
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_pct_p10
+
+	column payout_pct_median
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_pct_median
+
+	column payout_pct_p90
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_pct_p90
+
+	column corr_attainment_payout
+		dataType: double
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: corr_attainment_payout
+
+	column comp2_avg_q1_to_q4
+		dataType: string
+		summarizeBy: none
+		sourceColumn: comp2_avg_q1_to_q4
+
+	column top_vs_bottom_quartile_pay_ratio
+		dataType: double
+		formatString: 0.00x
+		summarizeBy: none
+		sourceColumn: top_vs_bottom_quartile_pay_ratio
+
+	column overpaid_from_quota_setting
+		dataType: double
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: overpaid_from_quota_setting
+
+	column underpaid_from_quota_setting
+		dataType: double
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: underpaid_from_quota_setting
+
+	column forfeited
+		dataType: double
+		formatString: \$#,##0
+		summarizeBy: none
+		sourceColumn: forfeited
+
+	partition Scenario_Results = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\scenario_results.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Prepared = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "type", "plan_name", "ic_spend", "ic_budget", "spend_vs_budget", "spend_vs_target_pool", "ic_cost_per_respivra_trx", "rep_quarters_eligible", "pct_rep_quarters_paid", "pct_rep_quarters_below_threshold", "pct_rep_quarters_at_cap", "payout_pct_p10", "payout_pct_median", "payout_pct_p90", "corr_attainment_payout", "comp2_avg_q1_to_q4", "top_vs_bottom_quartile_pay_ratio", "overpaid_from_quota_setting", "underpaid_from_quota_setting", "forfeited"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"type", type text}, {"plan_name", type text}, {"ic_spend", type number}, {"ic_budget", Int64.Type}, {"spend_vs_budget", type number}, {"spend_vs_target_pool", type number}, {"ic_cost_per_respivra_trx", type number}, {"rep_quarters_eligible", Int64.Type}, {"pct_rep_quarters_paid", type number}, {"pct_rep_quarters_below_threshold", type number}, {"pct_rep_quarters_at_cap", type number}, {"payout_pct_p10", type number}, {"payout_pct_median", type number}, {"payout_pct_p90", type number}, {"corr_attainment_payout", type number}, {"comp2_avg_q1_to_q4", type text}, {"top_vs_bottom_quartile_pay_ratio", type number}, {"overpaid_from_quota_setting", type number}, {"underpaid_from_quota_setting", type number}, {"forfeited", type number}}, "en-US")
+				in
+				    Typed
+

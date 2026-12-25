@@ -1,0 +1,39 @@
+/// Component 1 payout % at every 0.5% of attainment (0–200%) for both plans: x-axis for curve charts.
+table 'Pay Curve Points'
+
+	column plan_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: plan_id
+
+	column plan_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: plan_name
+
+	column attainment
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: attainment
+
+	column payout_pct
+		dataType: double
+		formatString: 0%
+		summarizeBy: none
+		sourceColumn: payout_pct
+
+	partition 'Pay Curve Points' = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\pay_curve_points.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    P = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    PlanNames = [#"2024_CURRENT" = "2024 Current Plan", #"2025_PROPOSED" = "Proposed 2025 Plan"],
+				    Prepared = Table.AddColumn(P, "plan_name", each Record.FieldOrDefault(PlanNames, [plan_id], [plan_id]), type text),
+				    Selected = Table.SelectColumns(Prepared, {"plan_id", "plan_name", "attainment", "payout_pct"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"plan_id", type text}, {"plan_name", type text}, {"attainment", type number}, {"payout_pct", type number}}, "en-US")
+				in
+				    Typed
+

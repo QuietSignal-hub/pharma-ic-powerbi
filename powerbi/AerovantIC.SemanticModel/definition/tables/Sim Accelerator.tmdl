@@ -1,0 +1,19 @@
+/// What-if slider: accelerator slope above 100% (1.00×–4.00×).
+table 'Sim Accelerator'
+
+	column 'Accelerator Slope'
+		dataType: double
+		formatString: 0.00x
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Accelerator Slope]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Sim Accelerator' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 100, 400, 25 ), "Accelerator Slope", [Value] / 100 )
+

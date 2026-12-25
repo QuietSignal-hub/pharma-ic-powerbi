@@ -1,0 +1,19 @@
+product_id,product_name,product_type,generic_name,molecule_family,therapeutic_class,competitive_segment,is_our_brand,sort_order
+1,Respivra,Brand,Fluticasone/Umeclidin/Vilanter,Fluticasone furoate / umeclidinium / vilanterol,Triple (ICS/LAMA/LABA),Respivra,True,1
+2,Breztri Aerosphere,Brand,Budesonide/Glycopyr/Formoterol,Budesonide / glycopyrrolate / formoterol,Triple (ICS/LAMA/LABA),Triple competitor,False,2
+3,Anoro Ellipta,Brand,Umeclidinium Brm/Vilanterol Tr,Umeclidinium / vilanterol,LAMA/LABA,LAMA/LABA competitor,False,3
+4,Bevespi Aerosphere,Brand,Glycopyrrolate/Formoterol Fum,Glycopyrrolate / formoterol,LAMA/LABA,LAMA/LABA competitor,False,4
+5,Stiolto Respimat,Brand,Tiotropium Br/Olodaterol Hcl,Tiotropium / olodaterol,LAMA/LABA,LAMA/LABA competitor,False,5
+6,Advair Diskus,Brand,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,6
+7,Advair HFA,Brand,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,7
+8,AirDuo Digihaler,Brand,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,8
+9,AirDuo RespiClick,Brand,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,9
+10,Breo Ellipta,Brand,Fluticasone/Vilanterol,Fluticasone furoate / vilanterol,ICS/LABA,ICS/LABA competitor,False,10
+11,Dulera,Brand,Mometasone/Formoterol,Mometasone / formoterol,ICS/LABA,ICS/LABA competitor,False,11
+12,Symbicort,Brand,Budesonide/Formoterol Fumarate,Budesonide / formoterol,ICS/LABA,ICS/LABA competitor,False,12
+13,Breyna,Branded generic,Budesonide/Formoterol Fumarate,Budesonide / formoterol,ICS/LABA,ICS/LABA competitor,False,13
+14,Wixela Inhub,Branded generic,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,14
+15,Budesonide-Formoterol,Generic,Budesonide/Formoterol Fumarate,Budesonide / formoterol,ICS/LABA,ICS/LABA competitor,False,15
+16,Fluticasone-Salmeterol,Generic,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,16
+17,Fluticasone-Salmeterol HFA,Generic,Fluticasone Propion/Salmeterol,Fluticasone propionate / salmeterol,ICS/LABA,ICS/LABA competitor,False,17
+18,Fluticasone-Vilanterol,Generic,Fluticasone/Vilanterol,Fluticasone furoate / vilanterol,ICS/LABA,ICS/LABA competitor,False,18

@@ -1,0 +1,78 @@
+/// REAL CMS Part D annual volume, 2022–2024. Grain: year × prescriber × product. Related to Dim_Date on 1 January of each year: use with Dim_Date[year] only.
+table Fact_Rx_Annual
+
+	column year
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: year
+
+	column year_start
+		dataType: dateTime
+		isHidden
+		formatString: yyyy
+		summarizeBy: none
+		sourceColumn: year_start
+
+	column npi
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: npi
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column trx
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: sum
+		sourceColumn: trx
+
+	column fills_30day
+		dataType: double
+		isHidden
+		formatString: #,##0.0
+		summarizeBy: sum
+		sourceColumn: fills_30day
+
+	column drug_cost
+		dataType: double
+		isHidden
+		formatString: \$#,##0
+		summarizeBy: sum
+		sourceColumn: drug_cost
+
+	/// Beneficiaries; blank when CMS suppresses counts under 11.
+	column benes
+		dataType: int64
+		isHidden
+		formatString: #,##0
+		summarizeBy: none
+		sourceColumn: benes
+
+	column benes_suppressed
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: benes_suppressed
+
+	partition Fact_Rx_Annual = m
+		mode: import
+		source =
+				let
+				    Files = {"processed\fact_rx_annual.parquet"},
+				    Src = Table.Combine(List.Transform(Files, each Parquet.Document(File.Contents(DataFolder & "\" & _)))),
+				    Prepared = Table.AddColumn(Src, "year_start", each #date([year], 1, 1), type date),
+				    Selected = Table.SelectColumns(Prepared, {"year", "year_start", "npi", "product_id", "trx", "fills_30day", "drug_cost", "benes", "benes_suppressed"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"year", Int64.Type}, {"year_start", type date}, {"npi", Int64.Type}, {"product_id", Int64.Type}, {"trx", Int64.Type}, {"fills_30day", type number}, {"drug_cost", type number}, {"benes", Int64.Type}, {"benes_suppressed", type logical}}, "en-US")
+				in
+				    Typed
+

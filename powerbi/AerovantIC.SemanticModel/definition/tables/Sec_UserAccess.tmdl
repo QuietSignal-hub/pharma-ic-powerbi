@@ -1,0 +1,43 @@
+/// RLS mapping: user email → role scope. Fictional users from the synthetic roster, plus any real logins listed in data/local/sec_user_access_local.csv (gitignored; same columns).
+table Sec_UserAccess
+	isHidden
+
+	column user_email
+		dataType: string
+		summarizeBy: none
+		sourceColumn: user_email
+
+	column user_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: user_name
+
+	column role
+		dataType: string
+		summarizeBy: none
+		sourceColumn: role
+
+	column region_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region_id
+
+	column district_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: district_id
+
+	partition Sec_UserAccess = m
+		mode: import
+		source =
+				let
+				    Raw = Csv.Document(File.Contents(DataFolder & "\synthetic\sec_user_access.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Base = Table.PromoteHeaders(Raw, [PromoteAllScalars = true]),
+				    LocalBin = try Binary.Buffer(File.Contents(DataFolder & "\local\sec_user_access_local.csv")) otherwise null,
+				    Local = if LocalBin = null then Table.FirstN(Base, 0) else Table.PromoteHeaders(Csv.Document(LocalBin, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true]),
+				    Prepared = Table.TransformColumns(Table.Combine({Base, Local}), {{"user_email", Text.Lower, type text}}),
+				    Selected = Table.SelectColumns(Prepared, {"user_email", "user_name", "role", "region_id", "district_id"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"user_email", type text}, {"user_name", type text}, {"role", type text}, {"region_id", type text}, {"district_id", type text}}, "en-US")
+				in
+				    Typed
+

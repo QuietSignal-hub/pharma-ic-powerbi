@@ -1,0 +1,63 @@
+page,measure,context,expected,format
+1 Executive Summary,Respivra TRx (Plan Year),"National, no slicers",5586384.0,"#,##0"
+1 Executive Summary,Respivra TRx YoY %,Dim_Date[year] = 2024,0.260768,0.0%
+1 Executive Summary,Market TRx,Dim_Date[year] = 2024,15863321.0,"#,##0"
+1 Executive Summary,Respivra Share %,Dim_Date[year] = 2024,0.352157,0.0%
+1 Executive Summary,Share Change vs PY (pts),Dim_Date[year] = 2024,4.884826,+0.00
+1 Executive Summary,Quota TRx,"National, no slicers",5405746.0,"#,##0"
+1 Executive Summary,Attainment %,"National, no slicers",1.033416,0.0%
+1 Executive Summary / 5 Pay-for-Performance,IC Payout $,Plan = 2024 Current Plan,4063286.4,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,IC Budget $,Plan = 2024 Current Plan,4200000.0,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,IC Spend vs Budget %,Plan = 2024 Current Plan,0.967449,0.0%
+1 Executive Summary / 5 Pay-for-Performance,% Reps Earning,Plan = 2024 Current Plan,1.0,0%
+1 Executive Summary / 5 Pay-for-Performance,IC Cost per Respivra TRx,Plan = 2024 Current Plan,0.727355,$0.00
+5 Pay-for-Performance,Over/Under Paid $,Plan = 2024 Current Plan,13589.47,"+$#,##0"
+5 Pay-for-Performance,Overpaid $,Plan = 2024 Current Plan,52527.69,"$#,##0"
+5 Pay-for-Performance,Underpaid $,Plan = 2024 Current Plan,38938.22,"$#,##0"
+5 Pay-for-Performance,Misallocated Pay $,Plan = 2024 Current Plan,91465.91,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,% Rep-Quarters Below Threshold,Plan = 2024 Current Plan,0.0,0.0%
+5 Pay-for-Performance,Forfeited $,Plan = 2024 Current Plan,15023.74,"$#,##0"
+5 Pay-for-Performance,Payout % of Target,Plan = 2024 Current Plan,0.976033,0.0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = 2024 Current Plan; quarter 1,1.159664,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = 2024 Current Plan; quarter 2,0.795833,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = 2024 Current Plan; quarter 3,0.608051,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = 2024 Current Plan; quarter 4,0.371849,0%
+1 Executive Summary / 5 Pay-for-Performance,IC Payout $,Plan = Proposed 2025 Plan,4315581.97,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,IC Budget $,Plan = Proposed 2025 Plan,4200000.0,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,IC Spend vs Budget %,Plan = Proposed 2025 Plan,1.02752,0.0%
+1 Executive Summary / 5 Pay-for-Performance,% Reps Earning,Plan = Proposed 2025 Plan,1.0,0%
+1 Executive Summary / 5 Pay-for-Performance,IC Cost per Respivra TRx,Plan = Proposed 2025 Plan,0.772518,$0.00
+5 Pay-for-Performance,Over/Under Paid $,Plan = Proposed 2025 Plan,-33826.74,"+$#,##0"
+5 Pay-for-Performance,Overpaid $,Plan = Proposed 2025 Plan,75942.59,"$#,##0"
+5 Pay-for-Performance,Underpaid $,Plan = Proposed 2025 Plan,109769.33,"$#,##0"
+5 Pay-for-Performance,Misallocated Pay $,Plan = Proposed 2025 Plan,185711.92,"$#,##0"
+1 Executive Summary / 5 Pay-for-Performance,% Rep-Quarters Below Threshold,Plan = Proposed 2025 Plan,0.054622,0.0%
+5 Pay-for-Performance,Forfeited $,Plan = Proposed 2025 Plan,17523.98,"$#,##0"
+5 Pay-for-Performance,Payout % of Target,Plan = Proposed 2025 Plan,1.036637,0.0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = Proposed 2025 Plan; quarter 1,1.533613,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = Proposed 2025 Plan; quarter 2,1.18125,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = Proposed 2025 Plan; quarter 3,0.974576,0%
+5 Pay-for-Performance,Avg Comp 2 Payout %,Plan = Proposed 2025 Plan; quarter 4,0.758403,0%
+2 Sales Performance,% Territories at Goal,"National, no slicers",0.616667,0%
+2 Sales Performance,Attainment %,Region = Central,1.043839,0.0%
+2 Sales Performance,Attainment %,Region = Northeast,1.025483,0.0%
+2 Sales Performance,Attainment %,Region = Southeast,1.05106,0.0%
+2 Sales Performance,Attainment %,Region = West,1.010478,0.0%
+3 Market & Competition,Respivra Share % (CMS Annual),Dim_Date[year] = 2022,0.252928,0.0%
+3 Market & Competition,Respivra Share % (CMS Annual),Dim_Date[year] = 2023,0.303309,0.0%
+3 Market & Competition,Respivra Share % (CMS Annual),Dim_Date[year] = 2024,0.352157,0.0%
+6 Plan Simulator,Sim Payout $,All sliders at default,4063286.4,"$#,##0"
+6 Plan Simulator,Sim % Below Threshold,All sliders at default,0.0,0.0%
+6 Plan Simulator,Sim Median Payout %,All sliders at default,0.969434,0.0%
+6 Plan Simulator,Sim Payout $,Bookmark 'Simulator: proposed 2025',4315581.97,"$#,##0"
+6 Plan Simulator,Sim % Below Threshold,Bookmark 'Simulator: proposed 2025',0.054622,0.0%
+6 Plan Simulator,Sim Median Payout %,Bookmark 'Simulator: proposed 2025',1.085125,0.0%
+4 Rep Scorecard / 7 Targeting,Calls,"National, no slicers",199170.0,"#,##0"
+4 Rep Scorecard / 7 Targeting,Calls per Rep-Month,"National, no slicers",139.085196,0.0
+4 Rep Scorecard / 7 Targeting,Target Calls %,"National, no slicers",0.932565,0.0%
+4 Rep Scorecard / 7 Targeting,Target Reach %,"National, no slicers",0.986302,0.0%
+7 Prescriber Targeting,Benchmark Respivra Share 2024,"National, no slicers",0.352157,0.0%
+7 Prescriber Targeting,High-Potential Low-Share Prescribers,"National, no slicers",542.0,"#,##0"
+7 Prescriber Targeting,High-Potential Low-Share Opportunity TRx,"National, no slicers",95827.0,"#,##0"
+7 Prescriber Targeting,Opportunity TRx,"National, no slicers",1337953.0,"#,##0"
+7 Prescriber Targeting,% Writers for 80% of Respivra TRx,"National, no slicers",0.39,0%
