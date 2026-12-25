@@ -51,6 +51,8 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 - Payout money is rounded to cents half away from zero (matches DAX ROUND), in 04 and 05b.
 - Parquet outputs are written with gzip compression so every file stays under GitHub's 25 MB web-upload limit (largest ≈ 20 MB); Power BI reads gzip Parquet natively.
 
+- README reconciliation wording is softened ("verified by a Python replay of the DAX") until Jayesh confirms the Desktop QA page shows ✔; then restore the firm "DAX reconciles to the cent" claim in README lines 5, the pipeline diagram and the features list, and drop the caveat in career/resume_and_interview.md.
+
 ## Decisions log
 - Market basket keyed on exact `Gnrc_Name` (9 molecules); includes Bevespi (LAMA/LABA) and all generics/branded generics, rolled up by `molecule_family`.
 - Specialties: brief's 6 + close variants (Family Medicine, General Practice, Critical Care, Geriatric Medicine), mapped to 4 specialty groups.

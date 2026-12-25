@@ -2,7 +2,8 @@
 
 > **Year-end review of a pharma sales force's 2024 incentive compensation (IC) plan, and a data-driven redesign for 2025.**
 > Built on 1.35M rows of real CMS Medicare Part D prescribing data, with a seeded synthetic sales force, a Python payout
-> engine and a Power BI semantic model whose DAX reconciles to that engine to the cent.
+> engine and a Power BI semantic model built to reconcile to that engine to the cent (verified today by a Python replay
+> of the DAX logic; the in-Desktop QA check runs once the report is built).
 
 ![2024 at a glance](docs/images/kpi_strip.png)
 
@@ -89,7 +90,7 @@ flowchart LR
     C --> D[03 Synthetic layer<br/>territories, roster,<br/>quotas, calls, monthly split]
     D --> E[04 Payout engine<br/>2 plans, 6 scenarios]
     E --> F[05 Build model<br/>PBIP / TMDL + 119 DAX measures]
-    F --> G[05b Reconcile<br/>DAX = Python to the cent]
+    F --> G[05b Reconcile<br/>DAX logic replayed in Python]
     G --> H[Power BI report<br/>8 pages, RLS]
 ```
 
@@ -113,7 +114,8 @@ flowchart TB
 13 automated validation checks · 119 measures (YTD/QTD/PY, rolling 3 months, RANKX, Pareto, `SWITCH`-based payout curve) ·
 what-if parameters driving a live **plan simulator** · field parameters · drill-through scorecard with custom tooltip ·
 plan bookmarks (current vs proposed) · **dynamic RLS** (`USERPRINCIPALNAME()`; National, Regional Director, District
-Manager) · a hidden QA page that proves the DAX matches the Python audit copy.
+Manager) · a hidden QA page with reconciliation measures that compare the DAX with the Python audit copy (to be
+confirmed in Desktop; a Python replay of the same logic already matches to the cent).
 
 ## Data: what is real and what is synthetic
 
@@ -156,7 +158,7 @@ everywhere. CMS suppresses rows with fewer than 11 claims and covers Medicare Pa
 .venv/bin/python scripts/03_generate_synthetic.py    # ~6 s, territories, reps, quotas, calls (seeded)
 .venv/bin/python scripts/04_calc_payouts.py          # ~3 s, payouts for both plans + scenarios
 .venv/bin/python scripts/05_build_model.py           # ~3 s, validates + writes the Power BI model
-.venv/bin/python scripts/05b_expected_values.py      # ~2 s, DAX reconciliation + expected values
+.venv/bin/python scripts/05b_expected_values.py      # ~2 s, Python replay of the DAX + expected values
 .venv/bin/python scripts/06_readme_figures.py        # ~5 s, the charts in this README
 .venv/bin/python scripts/07_memo_pdf.py              # ~1 s, docs/insights_memo.md -> one-page PDF
 ```
