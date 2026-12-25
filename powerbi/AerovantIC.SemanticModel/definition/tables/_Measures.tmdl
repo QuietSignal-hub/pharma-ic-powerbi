@@ -786,6 +786,46 @@ table _Measures
 	measure 'Title Plan' = "Pay-for-performance · " & [Selected Plan Name]
 		displayFolder: 7 Display
 
+	/// Sign-in of the person viewing the report (or the user picked in View as / Test as role).
+	measure Viewer = USERPRINCIPALNAME ()
+		displayFolder: 8 Security
+
+	/// Role mapped to the viewer in Sec_UserAccess (blank if the viewer has no row).
+	measure 'Viewer Role' =
+			VAR _u = LOWER ( USERPRINCIPALNAME () )
+			RETURN
+			    CALCULATE ( MAX ( Sec_UserAccess[role] ), Sec_UserAccess[user_email] = _u )
+		displayFolder: 8 Security
+
+	/// One-line description of the data scope the viewer is entitled to, for the report header.
+	measure 'Viewer Scope' =
+			VAR _u = LOWER ( USERPRINCIPALNAME () )
+			VAR _role = [Viewer Role]
+			VAR _reg = CALCULATE ( MAX ( Sec_UserAccess[region_id] ), Sec_UserAccess[user_email] = _u )
+			VAR _dist = CALCULATE ( MAX ( Sec_UserAccess[district_id] ), Sec_UserAccess[user_email] = _u )
+			VAR _regName = CALCULATE ( MAX ( Dim_Territory[region_name] ), Dim_Territory[region_id] = _reg )
+			VAR _distName = CALCULATE ( MAX ( Dim_Territory[district_name] ), Dim_Territory[district_id] = _dist )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _role ), "Full access (no RLS mapping for this sign-in)",
+			        _role = "National", "National view: all 4 regions",
+			        _role = "Regional Director", "Regional Director view: " & _regName & " region",
+			        _role = "District Manager", "District Manager view: " & _distName & " district",
+			        _role
+			    )
+		displayFolder: 8 Security
+
+	/// Territories the viewer can see after RLS (120 nationally, 28–32 per region, 8–12 per district).
+	measure 'Territories Visible' = COUNTROWS ( Dim_Territory )
+		formatString: #,##0
+		displayFolder: 8 Security
+
+	/// Reps (including leavers and replacements) the viewer can see after RLS.
+	measure 'Reps Visible' = COUNTROWS ( Dim_Rep )
+		formatString: #,##0
+		displayFolder: 8 Security
+
 	/// Python audit total, 2024 Current Plan.
 	measure 'Recon Python Payout $ (2024)' = CALCULATE ( SUM ( Fact_Payout[payout_amount] ), Fact_Payout[plan_id] = "2024_CURRENT" )
 		formatString: \$#,##0.00

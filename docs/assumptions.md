@@ -392,3 +392,20 @@ Guide: `powerbi/README.md` · Report spec: `powerbi/report_spec.md`.
 - **Reconciliation kit (10 checks):** a Python transcription of the simulator DAX reproduces `fact_payout.csv` to the cent for both plans (0 rows differ) and reproduces all six scenario totals. The simulator curve equals the stored 2024 curve points. Monthly TRx equals CMS annual TRx for 2023–24.
 - **In Desktop:** the hidden QA page shows the same checks live (`9 Reconciliation` folder, `[Recon Status]`). `powerbi/qa/expected_values.csv` lists 54 headline values to compare visuals against.
 
+---
+
+## 6. Phase 6: Row-level security and publishing ⚙️
+Guide: `powerbi/publish_guide.md` · Expected numbers per scope: `powerbi/qa/expected_values_rls.csv`.
+
+| Decision | Rule and reason |
+|---|---|
+| Roles | National (no filter), Regional Director (region), District Manager (district); dynamic on `LOWER(USERPRINCIPALNAME())` against `Sec_UserAccess`, filtering `Dim_Territory` and `Dim_Rep` (facts follow through relationships) |
+| Unmapped sign-ins | See no data in RD/DM roles; the `[Viewer Scope]` card says what the viewer is entitled to |
+| Not filtered by design | `Scenario_Results` (national pre-computed scenarios) and the stored pay curves |
+| Real logins | Only in the gitignored `data/local/sec_user_access_local.csv`, appended at refresh; never committed |
+| Refresh | One-time import; no scheduled refresh (the 2024 review is a fixed snapshot and the data folder is local) |
+| Public access | *Publish to web* does not support RLS, so a separate copy without roles and without `Sec_UserAccess` is published for the public link; fallback is screenshots plus a walkthrough video if the tenant blocks public links |
+| Owner testing | RLS does not apply to workspace Admin/Member/Contributor; the owner tests with *Test as role* in the Service and *View as* in Desktop |
+
+Validation: per-scope expected values are generated for all 16 scopes, and regions and districts each add up exactly to the
+national totals (check `rls_scopes_partition_national_totals`).

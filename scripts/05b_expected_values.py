@@ -70,6 +70,39 @@ def plan_settings(plan: dict) -> dict:
     return dict(t=c["threshold"], as_=c["accel_slope"], ae=c["accel_end"], cap=c["cap"], w=plan["weights"]["attainment"])
 
 
+def rls_expected(m: pd.DataFrame, our: int, quota: pd.DataFrame, fp: pd.DataFrame) -> pd.DataFrame:
+    """Headline numbers each RLS scope must see (fictional users only; real logins never appear here)."""
+    ter = pd.read_csv(S / "dim_territory.csv")
+    reps = pd.read_csv(S / "dim_rep.csv")
+    sec = pd.read_csv(S / "sec_user_access.csv")
+    al = pd.read_parquet(S / "prescriber_alignment.parquet")[["npi", "territory_id"]]
+    m24 = m[m.year == 2024].merge(al, on="npi")
+    fp24 = fp[fp.plan_id == "2024_CURRENT"]
+    scopes = [("National", "ALL", "All regions", ter.territory_id)]
+    for r, g in ter.groupby("region_id"):
+        scopes.append(("Regional Director", r, g.region_name.iloc[0], g.territory_id))
+    for d, g in ter.groupby("district_id"):
+        scopes.append(("District Manager", d, g.district_name.iloc[0], g.territory_id))
+    rows = []
+    for role, sid, name, tids in scopes:
+        tids = set(tids)
+        x = m24[m24.territory_id.isin(tids)]
+        resp, mkt = x.loc[x.product_id == our, "trx"].sum(), x.trx.sum()
+        q = quota.loc[quota.territory_id.isin(tids), "quota_trx"].sum()
+        pay = fp24.loc[fp24.territory_id.isin(tids), "payout_amount"].sum()
+        col = "region_id" if role == "Regional Director" else "district_id"
+        user = (sec.loc[sec.role.eq(role), "user_email"].iloc[0] if role == "National"
+                else sec.loc[sec.role.eq(role) & sec[col].eq(sid), "user_email"].iloc[0])
+        nreps = len(reps) if role == "National" else int(reps[col].eq(sid).sum())
+        budget = 8750 * len(tids) * 4
+        rows.append(dict(role=role, scope_id=sid, scope_name=name, example_user=user,
+                         territories_visible=len(tids), reps_visible=nreps, respivra_trx_2024=int(resp),
+                         market_trx_2024=int(mkt), respivra_share_2024=round(resp / mkt, 6),
+                         attainment=round(resp / q, 6), ic_payout_2024_plan=round(pay, 2), ic_budget=budget,
+                         spend_vs_budget=round(pay / budget, 6)))
+    return pd.DataFrame(rows)
+
+
 def main() -> int:
     fp = pd.read_csv(S / "fact_payout.csv")
     grid = pd.read_csv(S / "dim_share_grid.csv")
@@ -199,6 +232,14 @@ def main() -> int:
     ev = pd.DataFrame(rows)
     ev["expected"] = ev["expected"].astype(float).round(6)
     ev.to_csv(OUT / "expected_values.csv", index=False)
+    rls = rls_expected(m, our, quota, fp)
+    rls.to_csv(OUT / "expected_values_rls.csv", index=False)
+    nat = rls[rls.role == "National"].iloc[0]
+    sums_ok = all(abs(rls[rls.role == r][c].sum() - nat[c]) < 0.05
+                  for r in ("Regional Director", "District Manager")
+                  for c in ("territories_visible", "respivra_trx_2024", "ic_payout_2024_plan", "reps_visible"))
+    checks.append(("rls_scopes_partition_national_totals", sums_ok,
+                   f"{len(rls) - 1} scopes; regions and districts each add up to the national figures"))
 
     width = max(len(n) for n, *_ in checks)
     print("\nDAX reconciliation (Python emulation of the simulator measures)")

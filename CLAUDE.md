@@ -41,7 +41,7 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 | 3 Synthetic | `scripts/03_generate_synthetic.py` → `data/synthetic/` (alignment, roster, monthly Rx, quotas, calls, dates, RLS) | Done (2026-12-25) |
 | 4 Payouts | `scripts/04_calc_payouts.py` → `fact_payout.csv` (audit copy), curve/grid tables, `scenario_results.csv` | Done (2026-12-25) |
 | 5 Power BI model | `scripts/05_build_model.py` → `powerbi/AerovantIC.SemanticModel` (TMDL, from `powerbi/dax/measures.dax`), `scripts/05b_expected_values.py` → `powerbi/qa/`, `powerbi/theme/theme.json`, `powerbi/report_spec.md` | Model done (2026-12-25); report pages to be built in Desktop (Windows VM) |
-| 6 RLS + publish | `Sec_UserAccess`, roles National / RD / DM | — |
+| 6 RLS + publish | Security measures (`8 Security`), `powerbi/qa/expected_values_rls.csv`, `powerbi/publish_guide.md`; real login only in gitignored `data/local/sec_user_access_local.csv` | Prepared (2026-12-25); Jayesh publishes from Desktop (RLS copy + no-RLS public copy for Publish to web) |
 | 7 Deliverables | README, `docs/insights_memo.md`, resume bullet | — |
 
 ## Power BI working rules
@@ -66,5 +66,5 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 - 2024 share grid calibrated from the 2023 trend (100% at +1.0–1.5 pts QoQ); leavers forfeit their exit quarter; budget = 120 × $35K = $4.2M.
 - 2024 results: spend 96.7% of budget ($4.06M), 100% of rep-quarters paid, top/bottom quartile pay 1.41×, corr 0.85, comp2 116%→37% Q1→Q4, $91K of pay moved by mis-set quotas.
 - Proposed 2025: threshold 90%, 3× accelerator 100–120%, 85/15, mature-brand grid (100% at +0.25–0.75 pts) + quota governance. On 2024 data: 102.8% of budget ($4.32M), 2.07× top/bottom, corr 0.91, 5.5% of rep-quarters below threshold; pay moved by bad quotas doubles to $186K. A steeper curve magnifies quota errors, so the quota fix is part of the recommendation.
-- Phase 5: PBIP/TMDL model generated and validated by script; 17 import + 9 calculated tables, 17 relationships, 3 RLS roles, 114 measures in 9 folders. `Dim_Rep` not related to `Dim_Territory` (avoids an ambiguous path). Simulator measures recompute payouts from Fact_Payout inputs and reconcile to the cent (Python emulation in 05b). Report pages are built by hand from `powerbi/report_spec.md`.
+- Phase 5: PBIP/TMDL model generated and validated by script; 17 import + 9 calculated tables, 17 relationships, 3 RLS roles, 119 measures in 10 folders. `Dim_Rep` not related to `Dim_Territory` (avoids an ambiguous path). Simulator measures recompute payouts from Fact_Payout inputs and reconcile to the cent (Python emulation in 05b). Report pages are built by hand from `powerbi/report_spec.md`.
 

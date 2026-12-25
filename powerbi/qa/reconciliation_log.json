@@ -48,5 +48,10 @@
     "check": "monthly_equals_annual_trx_2023_2024",
     "pass": true,
     "detail": "diff 0"
+  },
+  {
+    "check": "rls_scopes_partition_national_totals",
+    "pass": true,
+    "detail": "16 scopes; regions and districts each add up to the national figures"
   }
 ]

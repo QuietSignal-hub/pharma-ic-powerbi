@@ -912,6 +912,54 @@ MEASURE '_Measures'[Title Plan] =
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 8 Security · who is viewing and what RLS lets them see (Phase 6)
+// ─────────────────────────────────────────────────────────────────────────────
+
+MEASURE '_Measures'[Viewer] =
+    USERPRINCIPALNAME ()
+    , DisplayFolder = "8 Security"
+    , Description = "Sign-in of the person viewing the report (or the user picked in View as / Test as role)."
+
+MEASURE '_Measures'[Viewer Role] =
+    VAR _u = LOWER ( USERPRINCIPALNAME () )
+    RETURN
+        CALCULATE ( MAX ( Sec_UserAccess[role] ), Sec_UserAccess[user_email] = _u )
+    , DisplayFolder = "8 Security"
+    , Description = "Role mapped to the viewer in Sec_UserAccess (blank if the viewer has no row)."
+
+MEASURE '_Measures'[Viewer Scope] =
+    VAR _u = LOWER ( USERPRINCIPALNAME () )
+    VAR _role = [Viewer Role]
+    VAR _reg = CALCULATE ( MAX ( Sec_UserAccess[region_id] ), Sec_UserAccess[user_email] = _u )
+    VAR _dist = CALCULATE ( MAX ( Sec_UserAccess[district_id] ), Sec_UserAccess[user_email] = _u )
+    VAR _regName = CALCULATE ( MAX ( Dim_Territory[region_name] ), Dim_Territory[region_id] = _reg )
+    VAR _distName = CALCULATE ( MAX ( Dim_Territory[district_name] ), Dim_Territory[district_id] = _dist )
+    RETURN
+        SWITCH (
+            TRUE (),
+            ISBLANK ( _role ), "Full access (no RLS mapping for this sign-in)",
+            _role = "National", "National view: all 4 regions",
+            _role = "Regional Director", "Regional Director view: " & _regName & " region",
+            _role = "District Manager", "District Manager view: " & _distName & " district",
+            _role
+        )
+    , DisplayFolder = "8 Security"
+    , Description = "One-line description of the data scope the viewer is entitled to, for the report header."
+
+MEASURE '_Measures'[Territories Visible] =
+    COUNTROWS ( Dim_Territory )
+    , FormatString = "#,##0"
+    , DisplayFolder = "8 Security"
+    , Description = "Territories the viewer can see after RLS (120 nationally, 28–32 per region, 8–12 per district)."
+
+MEASURE '_Measures'[Reps Visible] =
+    COUNTROWS ( Dim_Rep )
+    , FormatString = "#,##0"
+    , DisplayFolder = "8 Security"
+    , Description = "Reps (including leavers and replacements) the viewer can see after RLS."
+
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 9 Reconciliation · DAX must agree with the Python audit copy
 // Put these on the hidden 'QA' page. Every Diff must show 0 (cents for $).
 // ─────────────────────────────────────────────────────────────────────────────

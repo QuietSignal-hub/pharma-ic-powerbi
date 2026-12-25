@@ -6,7 +6,7 @@
 
 ![2024 at a glance](docs/images/kpi_strip.png)
 
-**Status:** Phases 1–5 complete (data pipeline, payout engine, Power BI semantic model with 114 DAX measures). The report
+**Status:** Phases 1–5 complete (data pipeline, payout engine, Power BI semantic model with 119 DAX measures). The report
 pages are being built in Power BI Desktop. The charts below are Python renders of the same numbers the report shows;
 Desktop screenshots will replace them in Phase 7.
 
@@ -85,7 +85,7 @@ flowchart LR
     B --> C[02 Clean<br/>basket, specialties,<br/>deciles]
     C --> D[03 Synthetic layer<br/>territories, roster,<br/>quotas, calls, monthly split]
     D --> E[04 Payout engine<br/>2 plans, 6 scenarios]
-    E --> F[05 Build model<br/>PBIP / TMDL + 114 DAX measures]
+    E --> F[05 Build model<br/>PBIP / TMDL + 119 DAX measures]
     F --> G[05b Reconcile<br/>DAX = Python to the cent]
     G --> H[Power BI report<br/>8 pages, RLS]
 ```
@@ -107,7 +107,7 @@ flowchart TB
 ```
 
 **Power BI features:** semantic model stored as **PBIP/TMDL** text and generated from a single `measures.dax` source with
-13 automated validation checks · 114 measures (YTD/QTD/PY, rolling 3 months, RANKX, Pareto, `SWITCH`-based payout curve) ·
+13 automated validation checks · 119 measures (YTD/QTD/PY, rolling 3 months, RANKX, Pareto, `SWITCH`-based payout curve) ·
 what-if parameters driving a live **plan simulator** · field parameters · drill-through scorecard with custom tooltip ·
 plan bookmarks (current vs proposed) · **dynamic RLS** (`USERPRINCIPALNAME()`; National, Regional Director, District
 Manager) · a hidden QA page that proves the DAX matches the Python audit copy.

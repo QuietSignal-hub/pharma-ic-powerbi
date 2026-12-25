@@ -16,7 +16,7 @@ powerbi/
 │       ├── tables/*.tmdl            (17 import tables, 9 calculated tables, _Measures)
 │       └── roles/*.tmdl             (National, Regional Director, District Manager)
 ├── AerovantIC.Report/               ← blank report shell; pages are built in Desktop
-├── dax/measures.dax                 ← SOURCE OF TRUTH for all 114 measures
+├── dax/measures.dax                 ← SOURCE OF TRUTH for all 119 measures
 ├── theme/theme.json
 ├── qa/expected_values.csv           ← numbers each page must show (scripts/05b_expected_values.py)
 ├── setup/Set-DataFolder.ps1
@@ -96,10 +96,13 @@ many-to-one with single-direction filtering:
   Dim_Territory through Dim_Prescriber, so a second path would be ambiguous. RLS
   filters Dim_Rep directly.
 - **Measure folders:** 0 Base · 1 Time Intelligence · 2 Quota & Attainment · 3 Call
-  Activity · 4 IC Payout · 5 Plan Simulator · 6 Targeting & Pareto · 7 Display ·
+  Activity · 4 IC Payout · 5 Plan Simulator · 6 Targeting & Pareto · 7 Display · 8 Security ·
   9 Reconciliation.
 
-## 4. Row-level security (tested in Phase 6)
+## 4. Row-level security (Phase 6)
+
+Full steps, including publishing and the public link: [`publish_guide.md`](publish_guide.md). Expected numbers for every
+role and scope: [`qa/expected_values_rls.csv`](qa/expected_values_rls.csv).
 
 Three roles filter `Dim_Territory` and `Dim_Rep` with
 `USERPRINCIPALNAME()` looked up in `Sec_UserAccess`:

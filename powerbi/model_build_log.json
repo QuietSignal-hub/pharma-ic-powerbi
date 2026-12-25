@@ -18,7 +18,7 @@
     {
       "name": "measure_names_unique",
       "pass": true,
-      "detail": "114 measures"
+      "detail": "119 measures"
     },
     {
       "name": "measure_names_do_not_clash_with_columns",
@@ -56,7 +56,7 @@
       "detail": "19 users"
     }
   ],
-  "measures": 114,
+  "measures": 119,
   "tables": [
     "Fact_Rx",
     "Fact_Rx_Annual",

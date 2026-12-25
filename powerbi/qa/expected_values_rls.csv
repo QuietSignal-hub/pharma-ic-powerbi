@@ -1,0 +1,18 @@
+role,scope_id,scope_name,example_user,territories_visible,reps_visible,respivra_trx_2024,market_trx_2024,respivra_share_2024,attainment,ic_payout_2024_plan,ic_budget,spend_vs_budget
+National,ALL,All regions,diane.anderson@aerovant.example,120,125,5586384,15863321,0.352157,1.033416,4063286.4,4200000,0.967449
+Regional Director,R1,Northeast,carl.cooper@aerovant.example,28,29,1237897,3663073,0.337939,1.025483,952885.99,980000,0.972333
+Regional Director,R2,Southeast,jacob.sellers@aerovant.example,29,31,1542323,3992174,0.386337,1.05106,1008548.56,1015000,0.993644
+Regional Director,R3,Central,travis.brewer@aerovant.example,32,34,1449707,4269774,0.339528,1.043839,1081845.45,1120000,0.965933
+Regional Director,R4,West,lindsey.johnston@aerovant.example,31,31,1356457,3938300,0.344427,1.010478,1020006.4,1085000,0.940098
+District Manager,D01,New England & Upstate NY,troy.chambers@aerovant.example,11,11,470107,1401435,0.335447,1.026551,379290.97,385000,0.985171
+District Manager,D02,Metro New York & NJ,marie.mccoy@aerovant.example,8,9,340814,1060515,0.321367,0.97914,254883.3,280000,0.910298
+District Manager,D03,Mid-Atlantic,erik.ramsey@aerovant.example,9,9,426976,1201123,0.355481,1.064481,318711.72,315000,1.011783
+District Manager,D04,Florida,mallory.brown@aerovant.example,9,9,429448,1207126,0.355761,1.009029,295710.11,315000,0.938762
+District Manager,D05,Carolinas & Virginias,victoria.miller@aerovant.example,10,11,498663,1384800,0.360097,1.045102,343334.93,350000,0.980957
+District Manager,D06,Tennessee & Deep South,angela.wilson@aerovant.example,10,11,614212,1400248,0.438645,1.087775,369503.52,350000,1.055724
+District Manager,D07,Ohio Valley,carla.white@aerovant.example,12,13,544287,1527662,0.356288,1.07277,428117.35,420000,1.019327
+District Manager,D08,Great Lakes,george.owens@aerovant.example,9,10,421714,1211281,0.348155,1.064733,315210.5,315000,1.000668
+District Manager,D09,Heartland,james.mckinney@aerovant.example,11,11,483706,1530831,0.315976,0.996549,338517.6,385000,0.879266
+District Manager,D10,South Central,andrew.pitts@aerovant.example,12,12,652328,1542002,0.42304,1.052412,434240.88,420000,1.033907
+District Manager,D11,"California, Nevada & Hawaii",richard.joseph@aerovant.example,10,10,384779,1261388,0.305044,0.977912,313701.91,350000,0.896291
+District Manager,D12,Mountain & Northwest,kenneth.ingram@aerovant.example,9,9,319350,1134910,0.281388,0.970433,272063.61,315000,0.863694
