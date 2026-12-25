@@ -30,7 +30,7 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 - `Prscrbr_Type` uses `"Allergy/ Immunology"` (with a space).
 - By-Provider `Prscrbr_Zip5` loses leading zeros (New England/NJ ZIPs come as 4 digits); always zero-pad.
 - Without `column=`, pages run ~1,500 rows/s; with a short `column=` list, ~9,000 rows/s.
-- Pipeline run order: 01 → 01b → 02 → 03 → 04 → 05 → 05b → 06 (02 needs the 01b geo files; 06 renders README figures into docs/images/).
+- Pipeline run order: 01 → 01b → 02 → 03 → 04 → 05 → 05b → 06 → 07 (02 needs the 01b geo files; 06 renders README figures into docs/images/).
 
 ## Pipeline status
 | Phase | Script / artifact | Status |
@@ -42,7 +42,7 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 | 4 Payouts | `scripts/04_calc_payouts.py` → `fact_payout.csv` (audit copy), curve/grid tables, `scenario_results.csv` | Done (2026-12-25) |
 | 5 Power BI model | `scripts/05_build_model.py` → `powerbi/AerovantIC.SemanticModel` (TMDL, from `powerbi/dax/measures.dax`), `scripts/05b_expected_values.py` → `powerbi/qa/`, `powerbi/theme/theme.json`, `powerbi/report_spec.md` | Model done (2026-12-25); report pages to be built in Desktop (Windows VM) |
 | 6 RLS + publish | Security measures (`8 Security`), `powerbi/qa/expected_values_rls.csv`, `powerbi/publish_guide.md`; real login only in gitignored `data/local/sec_user_access_local.csv` | Prepared (2026-12-25); Jayesh publishes from Desktop (RLS copy + no-RLS public copy for Publish to web) |
-| 7 Deliverables | README, `docs/insights_memo.md`, resume bullet | — |
+| 7 Deliverables | README with figures (`scripts/06_readme_figures.py`), `docs/insights_memo.md` + PDF (`scripts/07_memo_pdf.py`), résumé bullets and interview prep in gitignored `career/` | Done except Desktop screenshots and live link (2026-12-25) |
 
 ## Power BI working rules
 - `powerbi/dax/measures.dax` is the measure source of truth; `scripts/05_build_model.py` regenerates `AerovantIC.SemanticModel/definition/` from it plus the table spec in the script (it wipes and rewrites that folder). Never hand-edit the generated TMDL.

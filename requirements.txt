@@ -5,3 +5,5 @@ pyarrow>=15
 requests>=2.31
 faker==40.83.0   # pinned: seeded names are only reproducible on the same Faker version
 matplotlib>=3.8
+reportlab>=4.0
+pypdf>=4.0

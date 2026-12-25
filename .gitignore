@@ -22,3 +22,6 @@ __pycache__/
 
 # Local-only RLS logins (real emails; never commit)
 data/local/
+
+# Local career notes (résumé bullets, interview prep)
+career/

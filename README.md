@@ -6,9 +6,12 @@
 
 ![2024 at a glance](docs/images/kpi_strip.png)
 
-**Status:** Phases 1–5 complete (data pipeline, payout engine, Power BI semantic model with 119 DAX measures). The report
-pages are being built in Power BI Desktop. The charts below are Python renders of the same numbers the report shows;
-Desktop screenshots will replace them in Phase 7.
+📄 **[One-page memo to the VP of Sales (PDF)](docs/insights_memo.pdf)** · [Markdown version](docs/insights_memo.md) ·
+[Assumptions](docs/assumptions.md) · [Power BI setup](powerbi/README.md)
+
+**Status:** data pipeline, payout engine, Power BI semantic model (119 DAX measures, RLS) and the memo are complete. The
+report pages are being built in Power BI Desktop; the charts below are Python renders of the same numbers the report
+shows, and Desktop screenshots plus a live link will be added when the report is published.
 
 ---
 
@@ -28,7 +31,7 @@ Before designing the 2025 IC plan, the VP of Sales and the IC team asked three q
 | **Growth beat a soft quota.** Respivra grew 26% while the quota assumed 22%, so national attainment was 103%. | Every district landed between 97% and 109% of quota. |
 | **The plan paid everyone.** No territory finished the year below the 75% threshold, so 100% of rep-quarters were paid. | Top-quartile reps earned only **1.41×** the bottom quartile. |
 | **The share component paid by the calendar, not by effort.** As the brand matured, quarterly share gains shrank, and so did the payout. | Average share-component payout fell **116% → 80% → 61% → 37%** from Q1 to Q4. |
-| **Bad quotas moved $91K of pay to the wrong people.** Eight quotas were set far from the formula. | One rep grew share 5.9 points and was still paid 30% less than a fair quota would have paid. |
+| **Bad quotas moved $91K of pay to the wrong people.** Eight quotas were set far from the formula. | One rep grew share 5.9 points and was still paid 28% less than a fair quota would have paid. |
 
 **Recommendation for 2025:** raise the threshold to 90%, steepen the accelerator to 3× between 100% and 120%, move the weights
 to 85/15 with a share grid recalibrated for a maturing brand, and **lock quotas to the formula** with committee sign-off for
@@ -128,7 +131,7 @@ everywhere. CMS suppresses rows with fewer than 11 claims and covers Medicare Pa
 ## Repository
 
 ```
-├── scripts/          01–05b pipeline, 06 README figures, config.py (every constant)
+├── scripts/          01–05b pipeline, 06 README figures, 07 memo PDF, config.py (every constant)
 ├── data/
 │   ├── processed/    cleaned CMS tables (Parquet + CSV)
 │   └── synthetic/    territories, roster, quotas, calls, monthly Rx, payouts, scenarios
@@ -137,8 +140,9 @@ everywhere. CMS suppresses rows with fewer than 11 claims and covers Medicare Pa
 │   ├── dax/measures.dax      source of truth for all measures
 │   ├── theme/theme.json      validated, colorblind-safe palette
 │   ├── report_spec.md        page-by-page build spec
+│   ├── publish_guide.md      RLS testing and publishing
 │   └── qa/                   expected values for every page
-└── docs/             assumptions, data dictionary, figures
+└── docs/             insights memo (MD + PDF), assumptions, data dictionary, figures
 ```
 
 ## Reproduce
@@ -154,6 +158,7 @@ everywhere. CMS suppresses rows with fewer than 11 claims and covers Medicare Pa
 .venv/bin/python scripts/05_build_model.py           # ~3 s, validates + writes the Power BI model
 .venv/bin/python scripts/05b_expected_values.py      # ~2 s, DAX reconciliation + expected values
 .venv/bin/python scripts/06_readme_figures.py        # ~5 s, the charts in this README
+.venv/bin/python scripts/07_memo_pdf.py              # ~1 s, docs/insights_memo.md -> one-page PDF
 ```
 
 The processed and synthetic data are committed, so steps 01–02 are only needed to rebuild from the CMS source. To open the
