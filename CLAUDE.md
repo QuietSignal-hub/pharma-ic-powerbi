@@ -30,7 +30,7 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 - `Prscrbr_Type` uses `"Allergy/ Immunology"` (with a space).
 - By-Provider `Prscrbr_Zip5` loses leading zeros (New England/NJ ZIPs come as 4 digits); always zero-pad.
 - Without `column=`, pages run ~1,500 rows/s; with a short `column=` list, ~9,000 rows/s.
-- Pipeline run order: 01 → 01b → 02 → 03 → 04 → 05 → 05b (02 needs the 01b geo files).
+- Pipeline run order: 01 → 01b → 02 → 03 → 04 → 05 → 05b → 06 (02 needs the 01b geo files; 06 renders README figures into docs/images/).
 
 ## Pipeline status
 | Phase | Script / artifact | Status |
@@ -65,6 +65,6 @@ Three questions: performance drivers, pay-for-performance, plan scenario simulat
 - IC plans live in `config.IC_PLANS` (2024_CURRENT, 2025_PROPOSED) with single-lever `IC_SCENARIOS`. DAX payout measures must reconcile to `data/synthetic/fact_payout.csv` (to the cent).
 - 2024 share grid calibrated from the 2023 trend (100% at +1.0–1.5 pts QoQ); leavers forfeit their exit quarter; budget = 120 × $35K = $4.2M.
 - 2024 results: spend 96.7% of budget ($4.06M), 100% of rep-quarters paid, top/bottom quartile pay 1.41×, corr 0.85, comp2 116%→37% Q1→Q4, $91K of pay moved by mis-set quotas.
-- Proposed 2025: threshold 90%, 3× accelerator 100–120%, 85/15, mature-brand grid (100% at +0.25–0.75 pts) + quota governance. On 2024 data: 102.7% of budget ($4.32M), 2.07× top/bottom, corr 0.91, 5.5% of rep-quarters below threshold; pay moved by bad quotas doubles to $186K. A steeper curve magnifies quota errors, so the quota fix is part of the recommendation.
+- Proposed 2025: threshold 90%, 3× accelerator 100–120%, 85/15, mature-brand grid (100% at +0.25–0.75 pts) + quota governance. On 2024 data: 102.8% of budget ($4.32M), 2.07× top/bottom, corr 0.91, 5.5% of rep-quarters below threshold; pay moved by bad quotas doubles to $186K. A steeper curve magnifies quota errors, so the quota fix is part of the recommendation.
 - Phase 5: PBIP/TMDL model generated and validated by script; 17 import + 9 calculated tables, 17 relationships, 3 RLS roles, 114 measures in 9 folders. `Dim_Rep` not related to `Dim_Territory` (avoids an ambiguous path). Simulator measures recompute payouts from Fact_Payout inputs and reconcile to the cent (Python emulation in 05b). Report pages are built by hand from `powerbi/report_spec.md`.
 

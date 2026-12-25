@@ -335,7 +335,7 @@ component 2 under-paid, which offset the soft quota.
 | Share grid | 100% at +1.0–1.5 pts | **100% at +0.25–0.75 pts** (mature-brand grid) | Fit the slowing share growth of a maturing brand |
 | Quota setting | 70/30 formula with manual overrides | **Formula only; overrides need IC committee sign-off and a documented reason** | Mis-set quotas cost more under a steeper curve |
 
-On 2024 data, the proposed plan spends **$4.32M (102.7% of budget)**, raises top-vs-bottom pay to **2.07×** and
+On 2024 data, the proposed plan spends **$4.32M (102.8% of budget)**, raises top-vs-bottom pay to **2.07×** and
 corr(attainment, payout) to **0.91**, and puts 5.5% of rep-quarters below threshold. Component 2 averages
 153% → 118% → 98% → 76%. **Caveat:** a steeper curve magnifies quota errors (underpayment from the mis-set quotas
 rises from $39K to $110K; total pay moved doubles from $91K to $186K), so the curve change only works together with the quota-governance change.
@@ -350,7 +350,7 @@ rises from $39K to $110K; total pay moved doubles from $91K to $186K), so the cu
 | S4 Weights 90/10 | 101.6% | 1.45× | 0.97 | 0.0% |
 | S5 100% TRx | 104.8% | 1.47× | 1.00 | 0.0% |
 | S6 Cap 175% | 96.7% | 1.41× | 0.85 | 0.0% |
-| **Proposed 2025** | **102.7%** | **2.07×** | **0.91** | **5.5%** |
+| **Proposed 2025** | **102.8%** | **2.07×** | **0.91** | **5.5%** |
 
 ### 4.5 Validation (all passed)
 - The component-1 curve is implemented twice (piecewise formula and interpolation over its vertices); both agree at
