@@ -9,7 +9,7 @@
 The 2024 plan rewarded a good year but not good performance. Respivra beat quota nationally (103%), yet the plan paid almost
 everyone close to target, its share component paid less every quarter regardless of effort, and eight badly set quotas
 moved $91K of pay to the wrong reps. **We recommend a steeper, higher-threshold plan for 2025, paired with formula-locked
-quotas.** On 2024 results it costs $252K more (102.8% of budget) and doubles the reward for top performers.
+quotas.** On 2024 results it costs $252K more (102.8% of budget) and raises top-vs-bottom pay differentiation from 1.41× to 2.07×.
 
 ## What we found
 
